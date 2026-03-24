@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Expediente #0061 · La Heredera Desaparecida</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--cream:#F2EBD9;--paper:#E8DDBE;--dark:#100C04;--ink:#1E1506;--red:#7A1212;--gold:#8A6800;--sepia:#6A4E28;--border:#A07840;--safe:env(safe-area-inset-bottom)}
+html,body{height:100%;overflow:hidden}
+body{background:var(--cream);color:var(--ink);font-family:"Courier Prime",monospace;display:flex;flex-direction:column}
+#setup{position:fixed;inset:0;background:var(--dark);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;overflow-y:auto}
+.s-logo{font-family:"Playfair Display",serif;color:var(--cream);font-size:1.55rem;text-align:center;line-height:1.2;margin-bottom:.3rem}
+.s-ey{font-size:8px;letter-spacing:.25em;color:#9A7820;text-transform:uppercase;text-align:center;margin-bottom:.5rem}
+.s-sub{font-family:"IM Fell English",serif;font-style:italic;color:#B08830;font-size:.78rem;text-align:center;margin-bottom:1.5rem}
+.s-box{background:#1A1206;border:1px solid #302008;padding:1.2rem;width:100%;max-width:360px;margin-bottom:.75rem}
+.s-box label{font-size:9px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#806020;display:block;margin-bottom:4px;margin-top:10px}
+.s-box label:first-child{margin-top:0}
+.s-box input{width:100%;background:#100C04;color:var(--cream);border:1px solid #302008;font-family:"Courier Prime",monospace;font-size:.88rem;padding:9px 10px;-webkit-appearance:none;border-radius:0;outline:none}
+.s-box input::placeholder{color:#382810}
+.s-hint{font-size:9px;color:#402E10;line-height:1.6;margin-top:6px}
+.s-hint a{color:#806820}
+.s-btn{width:100%;max-width:360px;background:#8A6800;color:#F2EBD9;border:none;font-family:"Courier Prime",monospace;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:13px;cursor:pointer;margin-top:.25rem}
+.s-btn:disabled{opacity:.3;cursor:not-allowed}
+.s-err{color:#B03030;font-size:11px;text-align:center;margin-top:6px;min-height:16px}
+#waiting{position:fixed;inset:0;background:var(--dark);z-index:998;display:none;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center;overflow-y:auto}
+#waiting h2{font-family:"Playfair Display",serif;color:var(--cream);font-size:1.35rem;margin-bottom:.4rem}
+.wdesc{color:#806830;font-size:.78rem;margin-bottom:1.25rem;line-height:1.6}
+.slots{display:flex;flex-direction:column;gap:7px;width:100%;max-width:320px;margin-bottom:1.25rem}
+.slot{background:#1A1206;border:1px solid #302008;padding:9px 13px;display:flex;align-items:center;gap:10px}
+.slot .dot{width:7px;height:7px;border-radius:50%;background:#302008;flex-shrink:0;transition:background .3s}
+.slot.filled .dot{background:#4AAA60}
+.slot-role{font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:#503818}
+.slot-name{font-size:.83rem;color:var(--cream);font-weight:700}
+.slot-name.empty{color:#302008;font-weight:400;font-style:italic}
+.my-role-box{background:#1A1206;border:1px solid var(--gold);padding:10px 15px;color:var(--gold);font-size:.78rem;line-height:1.7;max-width:320px;text-align:left}
+.my-role-box strong{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;color:#B09030}
+.w-note{font-size:9px;color:#302008;margin-top:1rem}
+.masthead{background:var(--dark);color:var(--cream);text-align:center;padding:10px 14px 7px;flex-shrink:0}
+.eyebrow{font-size:8px;letter-spacing:.2em;color:#A08820;text-transform:uppercase;margin-bottom:2px}
+.masthead h1{font-family:"Playfair Display",serif;font-size:1.1rem;font-weight:700;color:var(--cream);line-height:1.2}
+.my-tag{font-size:8px;color:#5A4420;margin-top:2px}
+.my-tag span{color:var(--gold);font-weight:700}
+.presence{background:#080604;border-bottom:1px solid #1E1506;padding:4px 10px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;flex-shrink:0;min-height:20px}
+.pc{display:flex;align-items:center;gap:3px;font-size:8px;color:#3A2A10}
+.pc .d{width:5px;height:5px;border-radius:50%;background:#201508;flex-shrink:0}
+.pc.on .d{background:#4AAA60}
+.pc.on{color:#7A6030}
+.pc .tab{color:#302010;font-size:7px}
+.timer-bar{background:var(--paper);border-bottom:1px solid var(--border);padding:5px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.tl{font-size:8px;letter-spacing:.06em;text-transform:uppercase;color:var(--sepia)}
+.td{font-family:"Playfair Display",serif;font-size:.92rem;font-weight:700;color:var(--dark)}
+.td.urg{color:var(--red)}
+.tc{display:flex;gap:5px}
+.tb{background:var(--dark);color:var(--cream);border:none;font-family:"Courier Prime",monospace;font-size:9px;font-weight:700;padding:4px 9px;cursor:pointer;-webkit-appearance:none}
+.tb.s{background:var(--paper);color:var(--ink);border:1px solid var(--border)}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sec{display:none;padding:12px}
+.sec.on{display:block}
+.sh{font-family:"Playfair Display",serif;font-size:1.12rem;font-weight:700;color:var(--dark);margin-bottom:2px}
+.sr{border:none;border-top:2px solid var(--dark);margin-bottom:3px}
+.ss{font-family:"IM Fell English",serif;font-style:italic;font-size:.72rem;color:var(--sepia);margin-bottom:11px;line-height:1.4}
+.card{background:var(--paper);border:1px solid var(--border);padding:11px;margin-bottom:9px}
+.card h3{font-family:"Playfair Display",serif;font-size:.87rem;font-weight:700;color:var(--dark);margin-bottom:5px}
+.card h3::before{content:"§ ";color:var(--gold)}
+.card p,.card li{font-size:.75rem;line-height:1.78;color:var(--ink)}
+mark{background:#C49A0018;color:var(--dark);padding:0 2px;font-weight:700}
+.priv{background:var(--dark);border-left:3px solid var(--gold);padding:12px;margin-bottom:9px}
+.priv-label{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9A7820;margin-bottom:6px}
+.priv-title{font-family:"Playfair Display",serif;font-size:.9rem;color:var(--cream);margin-bottom:6px}
+.priv-body{font-size:.74rem;line-height:1.75;color:#C8B878}
+.priv-body strong{color:#E0C888;font-weight:700}
+.priv-body em{color:#A09060;font-style:italic}
+.hdiv{border:none;border-top:1px dashed #302008;margin:10px 0}
+.board-add{display:flex;gap:6px;margin-bottom:10px}
+.board-in{flex:1;background:var(--paper);border:1px solid var(--border);font-family:"Courier Prime",monospace;font-size:.76rem;color:var(--ink);padding:8px 10px;-webkit-appearance:none;border-radius:0;outline:none}
+.board-in::placeholder{color:#907848}
+.board-btn{background:var(--dark);color:var(--cream);border:none;font-family:"Courier Prime",monospace;font-size:9px;font-weight:700;padding:8px 11px;cursor:pointer;-webkit-appearance:none}
+.finding{background:var(--paper);border:1px solid var(--border);border-left:3px solid var(--sepia);padding:9px 11px;margin-bottom:7px;position:relative}
+.finding.mine{border-left-color:var(--gold)}
+.fa{font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.fa .role{color:var(--sepia);font-weight:400}
+.ft{font-size:.75rem;line-height:1.6;color:var(--ink)}
+.ftime{font-size:7px;color:var(--sepia);margin-top:3px}
+.fpin{position:absolute;top:7px;right:9px;font-size:11px;cursor:pointer;opacity:.3}
+.fpin.on{opacity:1}
+.pin-sec{margin-bottom:12px}
+.pin-label{font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+.pin-item{background:#7A121210;border:1px solid #7A121230;border-left:2px solid var(--red);padding:7px 10px;margin-bottom:5px;font-size:.73rem;line-height:1.6;color:var(--ink)}
+.pin-who{font-size:7px;color:var(--sepia);margin-top:2px}
+.chat-wrap{display:flex;flex-direction:column;height:calc(100dvh - 215px);min-height:260px}
+.chat-msgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 0}
+.cmsg{margin-bottom:7px;padding:7px 10px;background:var(--paper);border:1px solid var(--border);border-left:3px solid var(--border)}
+.cmsg.mine{border-left-color:var(--dark)}
+.cma{font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.cma .rl{color:var(--sepia);font-weight:400}
+.cmt{font-size:.75rem;line-height:1.6;color:var(--ink)}
+.cmtime{font-size:7px;color:var(--sepia);margin-top:2px}
+.chat-row{display:flex;gap:5px;padding:7px 0 2px;border-top:1px solid var(--border);margin-top:5px}
+.chat-in{flex:1;background:var(--paper);border:1px solid var(--border);font-family:"Courier Prime",monospace;font-size:.76rem;color:var(--ink);padding:7px 10px;-webkit-appearance:none;border-radius:0;outline:none}
+.chat-in::placeholder{color:#907848}
+.chat-btn{background:var(--dark);color:var(--cream);border:none;font-family:"Courier Prime",monospace;font-size:9px;font-weight:700;padding:7px 11px;cursor:pointer;-webkit-appearance:none}
+.iintro{background:var(--dark);color:#B8A060;padding:10px;margin-bottom:9px;font-size:.73rem;line-height:1.65;border-left:2px solid var(--gold)}
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
+.ibtn{background:var(--paper);border:1.5px solid var(--border);padding:9px 6px;text-align:center;cursor:pointer;font-family:"Courier Prime",monospace;font-size:.73rem;color:var(--ink);-webkit-appearance:none;line-height:1.4}
+.ibtn.on{background:var(--dark);color:var(--cream);border-color:var(--dark)}
+.iwin{background:var(--dark);border:1px solid #302008;padding:10px;min-height:180px;margin-bottom:7px}
+.ihead{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #302008}
+.iphoto{width:34px;height:42px;background:#201508;display:flex;align-items:center;justify-content:center;font-family:"Playfair Display",serif;font-size:.78rem;color:#B8A060;flex-shrink:0}
+.iname{font-family:"Playfair Display",serif;font-size:.85rem;color:var(--cream)}
+.irole{font-size:7px;color:#4A3818;text-transform:uppercase;letter-spacing:.06em}
+.imsgs{min-height:100px;margin-bottom:7px}
+.imsg{margin-bottom:7px;display:flex;flex-direction:column}
+.imsg.me{align-items:flex-end}
+.ibub{padding:6px 8px;font-size:.72rem;line-height:1.6;max-width:88%}
+.imsg.susp .ibub{background:#1A1206;color:#C8A860;border-left:2px solid var(--gold)}
+.imsg.me .ibub{background:#2A1E08;color:var(--cream);border-right:2px solid #4A3818}
+.iwho{font-size:7px;color:#4A3818;margin-bottom:2px}
+.ithink{color:#4A3818;font-size:.7rem;font-style:italic;padding:3px 0}
+.irow{display:flex;gap:5px}
+.iin{flex:1;background:#1A1206;border:1px solid #302008;color:var(--cream);font-family:"Courier Prime",monospace;font-size:.73rem;padding:7px 9px;-webkit-appearance:none;border-radius:0;outline:none}
+.iin::placeholder{color:#302008}
+.isend{background:var(--gold);color:var(--dark);border:none;font-family:"Courier Prime",monospace;font-size:9px;font-weight:700;padding:7px 11px;cursor:pointer;-webkit-appearance:none}
+.isend:disabled{opacity:.35;cursor:not-allowed}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
+.vbtn{background:var(--paper);border:1.5px solid var(--border);padding:10px 6px;text-align:center;cursor:pointer;font-family:"Courier Prime",monospace;font-size:.73rem;font-weight:700;color:var(--ink);-webkit-appearance:none;line-height:1.4}
+.vbtn.on{background:var(--dark);color:var(--cream);border-color:var(--dark)}
+.vres{background:var(--paper);border:1px solid var(--border);padding:10px}
+.vres h4{font-family:"Playfair Display",serif;font-size:.85rem;font-weight:700;color:var(--dark);margin-bottom:8px}
+.vbar{margin-bottom:6px}
+.vbar-top{font-size:8px;font-weight:700;color:var(--ink);margin-bottom:2px;display:flex;justify-content:space-between}
+.vbar-track{background:#C0A86820;height:6px;width:100%}
+.vbar-fill{background:var(--dark);height:6px;transition:width .4s}
+.vbar-who{font-size:7px;color:var(--sepia);margin-top:1px}
+.vnote{font-size:8px;color:var(--sepia);text-align:center;padding:6px 0;font-style:italic}
+.sol-env{background:var(--paper);border:2px solid var(--dark);padding:18px 13px;text-align:center}
+.sol-env h3{font-family:"Playfair Display",serif;font-size:.95rem;color:var(--dark);margin-bottom:5px}
+.sol-env p{font-size:.74rem;color:var(--sepia);margin-bottom:12px;line-height:1.6}
+.sol-icon{font-size:1.8rem;display:block;margin-bottom:7px}
+.sol-btn{background:var(--dark);color:var(--cream);border:none;width:100%;font-family:"Courier Prime",monospace;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:11px;cursor:pointer;-webkit-appearance:none}
+.sol-rev{display:none;margin-top:11px;text-align:left;background:var(--dark);color:#C8B870;padding:12px;border-top:2px solid var(--gold)}
+.sol-rev h4{font-family:"Playfair Display",serif;font-size:.92rem;color:var(--gold);margin-bottom:6px}
+.sol-rev p{font-size:.73rem;line-height:1.75;margin-bottom:6px}
+.twist{margin-top:8px;padding:8px 10px;background:#1A1206;border-left:2px solid var(--red);color:#C07070;font-size:.71rem;line-height:1.65}
+.twist::before{content:"Giro final: ";font-weight:700;color:var(--red)}
+.bnav{background:var(--dark);border-top:2px solid var(--gold);display:flex;justify-content:space-around;flex-shrink:0;padding-bottom:var(--safe)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 1px 4px;cursor:pointer;border:none;background:none;color:#5A4820;font-family:"Courier Prime",monospace;font-size:7px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;gap:2px;-webkit-appearance:none;border-left:.5px solid #1E1506;position:relative}
+.nb:first-child{border-left:none}
+.nb.on{color:#C8A030;background:#060402}
+.ni{font-size:13px;line-height:1}
+.nbadge{position:absolute;top:3px;right:50%;transform:translateX(8px);background:var(--red);color:#fff;font-size:7px;font-weight:700;width:13px;height:13px;border-radius:50%;display:none;align-items:center;justify-content:center}
+.nbadge.show{display:flex}
+footer{background:var(--dark);color:#302010;text-align:center;padding:10px;font-size:8px;letter-spacing:.04em;line-height:1.8}
+footer strong{color:#5A4018}
+</style>
+</head>
+<body>
+
+<div id="setup">
+  <div class="s-ey">Expediente Nº 0061 · Caso sin resolver</div>
+  <div class="s-logo">La Heredera<br>Desaparecida</div>
+  <p class="s-sub">Un misterio colaborativo para cuatro detectives · Mendoza, 1961</p>
+  <div class="s-box">
+    <label>Tu nombre</label>
+    <input type="text" id="p-name" placeholder="Ej: Lucía" maxlength="20">
+    <label>Supabase URL</label>
+    <input type="text" id="sb-url" placeholder="https://xxxx.supabase.co">
+    <label>Supabase Anon Key</label>
+    <input type="text" id="sb-key" placeholder="eyJhbGci...">
+    <p class="s-hint">Gratis en <a href="https://supabase.com" target="_blank">supabase.com</a>. El rol se asigna automáticamente. Todos usan las mismas credenciales.</p>
+  </div>
+  <button class="s-btn" id="join-btn" onclick="joinGame()">Entrar al caso →</button>
+  <div class="s-err" id="s-err"></div>
+</div>
+
+<div id="waiting">
+  <h2>Sala de espera</h2>
+  <p class="wdesc">Esperando a los cuatro detectives.<br>Compartí el link con tu equipo.</p>
+  <div class="slots">
+    <div class="slot" id="slot-0"><div class="dot"></div><div><div class="slot-role">Detective 1 · Inspector Forense</div><div class="slot-name empty" id="sn-0">Esperando...</div></div></div>
+    <div class="slot" id="slot-1"><div class="dot"></div><div><div class="slot-role">Detective 2 · Investigador de Campo</div><div class="slot-name empty" id="sn-1">Esperando...</div></div></div>
+    <div class="slot" id="slot-2"><div class="dot"></div><div><div class="slot-role">Detective 3 · Analista Legal</div><div class="slot-name empty" id="sn-2">Esperando...</div></div></div>
+    <div class="slot" id="slot-3"><div class="dot"></div><div><div class="slot-role">Detective 4 · Psicólogo Criminal</div><div class="slot-name empty" id="sn-3">Esperando...</div></div></div>
+  </div>
+  <div class="my-role-box" id="my-role-box"><strong>Tu rol</strong>Conectando...</div>
+  <div class="w-note">El juego comienza cuando entren los 4</div>
+</div>
+
+<header class="masthead">
+  <div class="eyebrow">Expediente Nº 0061 · Mendoza, 1961</div>
+  <h1>La Heredera Desaparecida</h1>
+  <div class="my-tag" id="my-tag">Conectando...</div>
+</header>
+<div class="presence" id="presence"></div>
+<div class="timer-bar">
+  <div><div class="tl">Tiempo restante</div><div class="td" id="timer">90:00</div></div>
+  <div class="tc"><button class="tb s" onclick="syncTimer(0)">↺</button><button class="tb" id="tbtn" onclick="syncTimer(1)">Iniciar</button></div>
+</div>
+
+<div class="scroll" id="scroll">
+
+<div id="s-caso" class="sec on">
+  <h2 class="sh">El Caso</h2><hr class="sr">
+  <p class="ss">Informe de apertura · Policía de Mendoza · División Homicidios · Octubre 1961</p>
+  <div class="card"><h3>La víctima</h3><p><mark>Beatriz Aldao de Fuentes</mark>, 58 años, viuda y dueña de Bodegas Aldao — una de las bodegas más importantes de Mendoza. Hallada muerta en la cava principal el martes 3 de octubre de 1961 a las 07:15 hs. Causa de muerte oficial: paro cardíaco. El médico de la familia firmó el certificado sin autopsia.</p></div>
+  <div class="card"><h3>Por qué es un caso</h3><p>Tres días después del entierro, el escribano denunció irregularidades en el testamento. Una investigación reveló que Beatriz tenía <mark>salud cardíaca perfecta</mark> según su chequeo de dos semanas antes. El juez ordenó la exhumación. El forense encontró <mark>intoxicación por sulfito de potasio</mark> — un compuesto de uso corriente en bodegas que en dosis altas provoca paro cardíaco, difícil de detectar sin análisis específicos.</p></div>
+  <div class="card"><h3>Los cuatro sospechosos</h3><p><strong>Rodrigo Fuentes</strong> — hijo mayor, heredero nominal<br><strong>Carmen Aldao</strong> — hermana de Beatriz, excluida del testamento<br><strong>Dr. Ernesto Villalba</strong> — médico de cabecera, firmó el certificado<br><strong>Ignacio Pereyra</strong> — capataz de la bodega desde hace 20 años</p></div>
+  <div class="card"><h3>Cómo funciona este juego</h3><p>No hay pistas globales. Cada detective ve <mark>solo su información privada</mark> en "Mi Rol". Debatí en el Chat, publicá hallazgos en el Tablero. <mark>Ningún rol solo puede resolver el caso</mark> — necesitan cruzar información entre los cuatro.</p></div>
+</div>
+
+<div id="s-mirol" class="sec">
+  <h2 class="sh">Mi Rol</h2><hr class="sr">
+  <p class="ss">Información clasificada — exclusiva de tu detective</p>
+  <div id="role-content"><div class="card"><h3>Cargando...</h3><p>Conectando con el servidor.</p></div></div>
+</div>
+
+<div id="s-tablero" class="sec">
+  <h2 class="sh">Tablero</h2><hr class="sr">
+  <p class="ss">Hallazgos compartidos — publicá lo que querés que el equipo sepa</p>
+  <div class="board-add">
+    <input class="board-in" type="text" id="board-input" placeholder="Publicar un hallazgo o teoría..." maxlength="220">
+    <button class="board-btn" onclick="addFinding()">+ Publicar</button>
+  </div>
+  <div id="pinned-sec" class="pin-sec" style="display:none"><div class="pin-label">📌 Fijados como clave</div><div id="pinned-list"></div></div>
+  <div id="findings-list"><div style="text-align:center;font-size:.74rem;color:var(--sepia);padding:1.5rem;font-style:italic">El tablero está vacío. ¡Publicá el primer hallazgo!</div></div>
+</div>
+
+<div id="s-chat" class="sec">
+  <h2 class="sh">Chat</h2><hr class="sr">
+  <p class="ss">Canal de comunicación entre los cuatro detectives</p>
+  <div class="chat-wrap">
+    <div class="chat-msgs" id="chat-msgs"><div style="text-align:center;font-size:.73rem;color:var(--sepia);padding:1rem;font-style:italic">Canal activo. Debatí pistas con tu equipo.</div></div>
+    <div class="chat-row">
+      <input class="chat-in" type="text" id="chat-in" placeholder="Escribí tu mensaje..." maxlength="200" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-btn" onclick="sendChat()">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<div id="s-interr" class="sec">
+  <h2 class="sh">Interrogatorio</h2><hr class="sr">
+  <p class="ss">Transcripción completa — cada sospechoso responde solo lo que sabe</p>
+  <div class="iintro">Leé la declaración inicial de cada sospechoso. Luego podés hacerles preguntas escritas — responden solo si tienen algo relevante que decir. Si no saben o no quieren responder, dicen "no recuerdo" o "prefiero no responder".</div>
+  <div class="igrid">
+    <button class="ibtn" onclick="selectSusp(0)">Rodrigo<br>Fuentes</button>
+    <button class="ibtn" onclick="selectSusp(1)">Carmen<br>Aldao</button>
+    <button class="ibtn" onclick="selectSusp(2)">Dr.<br>Villalba</button>
+    <button class="ibtn" onclick="selectSusp(3)">Ignacio<br>Pereyra</button>
+  </div>
+  <div class="iwin" id="iwin"><div style="text-align:center;color:#302010;font-size:.74rem;padding:2rem;font-style:italic">Elegí un sospechoso para leer su declaración</div></div>
+</div>
+
+<div id="s-votos" class="sec">
+  <h2 class="sh">Veredicto</h2><hr class="sr">
+  <p class="ss">Votá cuando el equipo haya llegado a un acuerdo</p>
+  <div class="card"><h3>¿Quién mató a Beatriz?</h3>
+    <div class="vgrid" id="vg1">
+      <button class="vbtn" onclick="castVote(1,'Rodrigo Fuentes')">Rodrigo<br>Fuentes</button>
+      <button class="vbtn" onclick="castVote(1,'Carmen Aldao')">Carmen<br>Aldao</button>
+      <button class="vbtn" onclick="castVote(1,'Dr. Villalba')">Dr.<br>Villalba</button>
+      <button class="vbtn" onclick="castVote(1,'Ignacio Pereyra')">Ignacio<br>Pereyra</button>
+    </div>
+    <div class="vres"><h4>Votos en tiempo real</h4><div id="vb1"></div><div class="vnote" id="vn1">Sin votos</div></div>
+  </div>
+  <div class="card"><h3>¿Actuó solo o con cómplice?</h3>
+    <div class="vgrid" id="vg2">
+      <button class="vbtn" onclick="castVote(2,'Solo')">Actuó<br>solo/a</button>
+      <button class="vbtn" onclick="castVote(2,'Cómplice Rodrigo')">Cómplice:<br>Rodrigo</button>
+      <button class="vbtn" onclick="castVote(2,'Cómplice Villalba')">Cómplice:<br>Villalba</button>
+      <button class="vbtn" onclick="castVote(2,'Cómplice Pereyra')">Cómplice:<br>Pereyra</button>
+    </div>
+    <div class="vres"><h4>Votos en tiempo real</h4><div id="vb2"></div><div class="vnote" id="vn2">Sin votos</div></div>
+  </div>
+</div>
+
+<div id="s-solucion" class="sec">
+  <h2 class="sh">Solución</h2><hr class="sr">
+  <p class="ss">Solo abrir cuando todos hayan votado</p>
+  <div class="sol-env">
+    <span class="sol-icon">✉</span>
+    <h3>Sobre sellado</h3>
+    <p>¿Todo el equipo votó? ¿Llegaron a un consenso? Rompan el sello.</p>
+    <button class="sol-btn" onclick="document.getElementById('sol-r').style.display='block';this.style.display='none'">Revelar la solución →</button>
+    <div class="sol-rev" id="sol-r">
+      <h4>La asesina: Carmen Aldao — con cómplice el Dr. Villalba</h4>
+      <p>Carmen Aldao llevaba años resentida con su hermana Beatriz. Cuando supo que el nuevo testamento la excluía completamente y además le daba el 30% de la bodega al capataz Pereyra, decidió actuar. Semanas antes del crimen, sustrajo sulfito de potasio de la bodega durante una visita.</p>
+      <p>El Dr. Villalba era su cómplice por deuda: le debía $80.000 pesos que Carmen usó como palanca. Firmó el certificado de defunción sin autopsia a cambio de que Carmen cancelara la deuda. No sabía exactamente cómo había muerto Beatriz pero no quiso saber.</p>
+      <p>La noche del 2 de octubre, Carmen visitó a su hermana en la cava con el pretexto de reconciliarse. Disolvió el sulfito en la copa de vino que compartieron. Beatriz murió horas después, sola. Carmen se llevó su propia copa al salir.</p>
+      <div class="twist">Rodrigo Fuentes sabía que algo raro había pasado y llamó a Carmen esa noche para asegurarse de que "todo estaba bien". Su silencio lo hace cómplice moral. Ignacio Pereyra es completamente inocente y ni siquiera sabía que iba a heredar el 30% de la bodega — eso fue precisamente lo que desencadenó el crimen.</div>
+    </div>
+  </div>
+</div>
+
+<footer><strong>Expediente #0061 · La Heredera Desaparecida</strong><br>Juego colaborativo para 4 detectives · Mendoza, Argentina · 1961</footer>
+</div>
+
+<nav class="bnav">
+  <button class="nb on" onclick="nav('caso',this)"><span class="ni">📋</span>Caso</button>
+  <button class="nb" onclick="nav('mirol',this)"><span class="ni">🎭</span>Mi rol</button>
+  <button class="nb" onclick="nav('tablero',this)"><span class="ni">📌</span>Tablero<span class="nbadge" id="b-tab">0</span></button>
+  <button class="nb" onclick="nav('chat',this)"><span class="ni">💬</span>Chat<span class="nbadge" id="b-chat">0</span></button>
+  <button class="nb" onclick="nav('interr',this)"><span class="ni">🎙</span>Interr.</button>
+  <button class="nb" onclick="nav('votos',this)"><span class="ni">🗳</span>Votos</button>
+  <button class="nb" onclick="nav('solucion',this)"><span class="ni">✉</span>Sol.</button>
+</nav>
+
+<script>
+const ROLES=[
+{name:"Inspector Forense",short:"Forense",desc:"Tenés acceso exclusivo al informe toxicológico y los datos médicos de la víctima.",content:`<div class="priv"><div class="priv-label">🔬 Informe toxicológico — Confidencial</div><div class="priv-title">Causa real de muerte: intoxicación por sulfito de potasio</div><div class="priv-body">El análisis post-exhumación confirma niveles letales de <strong>sulfito de potasio (K₂SO₃)</strong> en sangre y tejido gástrico. Sustancia de uso corriente en bodegas. En dosis de 4 a 6 gramos en líquido produce paro cardiorrespiratorio en 2 a 4 horas. Sin olor ni sabor en el vino.<br><br><strong>Dato clave:</strong> el sulfito estaba disuelto en vino — se detectó junto con taninos de Malbec. Beatriz bebió con alguien esa noche. Solo había una copa sucia: la de Beatriz. <em>El visitante se llevó su propia copa.</em><br><br><strong>Hora de muerte:</strong> entre las 22:00 y las 23:30 del martes 2 de octubre.</div><hr class="hdiv"><div class="priv-label">📋 Historial médico de Beatriz</div><div class="priv-body">Último chequeo: 18 de septiembre de 1961. <strong>Corazón completamente sano.</strong> Sin arritmias, sin medicación cardíaca. El chequeo fue firmado por el Dr. Villalba. Él mismo firmó el certificado de defunción por "paro cardíaco" 21 días después.<br><br><em>Pregunta para el equipo: ¿por qué un médico certifica un paro en una paciente que él declaró sana hace 3 semanas, sin ordenar autopsia?</em></div><hr class="hdiv"><div class="priv-label">⚠ Lo que no podés saber solo</div><div class="priv-body">Sabés el cómo y el cuándo. No sabés quién tuvo acceso al sulfito ni quién estuvo esa noche en la bodega. Necesitás al Detective 2 y al Detective 4.</div></div>`},
+{name:"Investigador de Campo",short:"Campo",desc:"Tenés acceso exclusivo a los registros de acceso y los testimonios del personal.",content:`<div class="priv"><div class="priv-label">🚪 Registro de accesos — Noche del 2 de octubre</div><div class="priv-title">Quién entró a la bodega esa noche</div><div class="priv-body">El portero Ramón Díaz lleva un registro manuscrito. Declaró bajo juramento:<br><br><strong>19:45 hs</strong> — Entra <strong>Rodrigo Fuentes</strong>. Sale 20:30. Motivo: "revisar papeles con su madre".<br><strong>21:10 hs</strong> — Entra <strong>Carmen Aldao</strong>. Sale 22:50. Motivo: "visita de familia".<br><strong>Sin registro</strong> del Dr. Villalba ni de Pereyra esa noche.<br><br><strong>Dato clave:</strong> Carmen estuvo durante la ventana exacta de la muerte (22:00–23:30). Es la última persona registrada con Beatriz con vida.</div><hr class="hdiv"><div class="priv-label">🗣 Testimonio de Ignacio Pereyra</div><div class="priv-body">"Esa noche estaba en mi casa, a 200 metros de la bodega. Escuché el auto de la señora Carmen salir como a las once. Era un Renault Dauphine azul, lo reconozco. No me pareció raro — Carmen viene seguido desde que supo lo del testamento."<br><br><em>¿Cuándo supo Carmen lo del testamento? ¿Quién se lo dijo? Esto es para cruzar con el Detective 3.</em></div><hr class="hdiv"><div class="priv-label">⚠ Lo que no podés saber solo</div><div class="priv-body">Sabés quién estuvo y cuándo. No sabés la causa de muerte ni el móvil económico completo. Necesitás al Detective 1 y al Detective 3.</div></div>`},
+{name:"Analista Legal",short:"Legal",desc:"Tenés acceso exclusivo al testamento, las deudas y la correspondencia privada.",content:`<div class="priv"><div class="priv-label">📜 Testamento — Versión final (agosto 1961)</div><div class="priv-title">Distribución de la herencia de Beatriz Aldao de Fuentes</div><div class="priv-body"><strong>Rodrigo Fuentes (hijo):</strong> 60% de Bodegas Aldao + casa familiar.<br><strong>Ignacio Pereyra (capataz):</strong> 30% de Bodegas Aldao + $150.000 pesos.<br><strong>Obras de caridad:</strong> 10%.<br><strong>Carmen Aldao (hermana):</strong> excluida explícitamente. Nota en el documento: <em>"por razones que ella conoce bien".</em><br><br><strong>Dato clave:</strong> Beatriz modificó el testamento en agosto de 1961, hace 6 semanas. La versión anterior dejaba 20% a Carmen. La nueva la excluye totalmente y transfiere esa parte a Pereyra.</div><hr class="hdiv"><div class="priv-label">💰 Deuda del Dr. Villalba con Carmen</div><div class="priv-body">Entre los papeles de Beatriz se encontró una carta de Carmen al Dr. Villalba, julio 1961:<br><br><em>"Ernesto: los $80.000 que te presté en el 58 siguen siendo tuyos mientras me sigas siendo leal. Pero la lealtad tiene un precio, y vos sabés a qué me refiero. No me hagas arrepentir."</em><br><br>El Dr. Villalba recibió $80.000 de Carmen en 1958 para salvar su consultorio. Nunca fue cancelada formalmente.</div><hr class="hdiv"><div class="priv-label">⚠ Lo que no podés saber solo</div><div class="priv-body">Sabés el móvil económico y el vínculo Carmen-Villalba. No sabés si Carmen estuvo en la bodega ni cómo fue el crimen. Necesitás al Detective 1 y al Detective 2.</div></div>`},
+{name:"Psicólogo Criminal",short:"Psicólogo",desc:"Tenés acceso exclusivo a los perfiles de comportamiento y las contradicciones en los testimonios.",content:`<div class="priv"><div class="priv-label">🧠 Perfil de Carmen Aldao</div><div class="priv-title">Comportamiento antes y después del crimen</div><div class="priv-body">Tres vecinas declararon independientemente que en las semanas previas Carmen estaba <strong>"más tranquila que nunca"</strong> — lo opuesto a lo esperado en alguien recién excluida de un testamento. Una vecina dijo: <em>"Parecía que ya sabía cómo iba a terminar todo."</em><br><br>El día del hallazgo, Carmen llegó a la bodega <strong>15 minutos antes de que la policía llamara a la familia</strong>. Cuando se le preguntó cómo se enteró, dijo "me llamó Rodrigo". Rodrigo niega haber llamado.</div><hr class="hdiv"><div class="priv-label">🎭 Contradicciones en los testimonios</div><div class="priv-body"><strong>Rodrigo Fuentes:</strong> dice que esa noche "no habló con nadie de la familia". Pero hay registro de una llamada desde su casa al número de Carmen a las 23:45 hs del martes 2. Duración: 4 minutos.<br><br><strong>Dr. Villalba:</strong> dice que firmó el certificado porque "conocía bien el corazón de Beatriz". Pero en el chequeo de septiembre él mismo escribió: <em>"paciente en excelente condición cardíaca."</em> Estas dos afirmaciones son incompatibles.<br><br><strong>Ignacio Pereyra:</strong> el único sin contradicciones. Sus declaraciones coinciden con todos los registros físicos. Puede ser que diga la verdad — o puede ser muy cuidadoso.</div><hr class="hdiv"><div class="priv-label">⚠ Lo que no podés saber solo</div><div class="priv-body">Sabés los comportamientos y las mentiras. No sabés la causa de muerte ni el testamento. Necesitás al Detective 1 y al Detective 3 para armar el cuadro completo.</div></div>`}
+];
+
+const SUSPS=[
+{
+  name:"Rodrigo Fuentes",ini:"RF",role:"Hijo mayor — heredero",
+  opening:`Mi madre era una mujer de carácter. No siempre nos llevábamos bien, pero la quería. Esa noche estuve en la bodega entre las ocho menos cuarto y las ocho y media, revisando unos papeles con ella. Me fui antes de las nueve. Eso es todo lo que tengo para decir por ahora.`,
+  qa:[
+    {q:["qué hiciste","esa noche","donde estuviste","estabas"],a:"Estuve en la bodega de 19:45 a 20:30, revisando documentos con mi madre. Después me fui a casa y no salí más."},
+    {q:["carmen","tu tía","viste a carmen"],a:"No la vi esa noche. No sé si fue a la bodega."},
+    {q:["llamada","llamaste","teléfono","23","once"],a:"No recuerdo haber llamado a nadie a esa hora."},
+    {q:["testamento","herencia","heredar"],a:"Eso es un asunto privado de la familia. No tengo comentarios."},
+    {q:["pereyra","capataz","ignacio"],a:"Ignacio trabaja para nosotros hace años. Es una persona de confianza."},
+    {q:["villalba","doctor","médico"],a:"El doctor Villalba atiende a la familia desde siempre. No tengo nada que decir sobre él."},
+    {q:["cómo supiste","enteraste","llamó"],a:"Me llamaron por la mañana cuando encontraron el cuerpo."}
+  ]
+},
+{
+  name:"Carmen Aldao",ini:"CA",role:"Hermana de la víctima",
+  opening:`Beatriz era mi hermana. Más allá de cualquier diferencia que hayamos tenido, su muerte me destrozó. Esa noche fui a verla porque quería hablar, limar asperezas. Llegué cerca de las nueve y me fui antes de las once. Estuvimos conversando en la cava, tomamos una copa de vino. La dejé bien.`,
+  qa:[
+    {q:["qué hiciste","esa noche","a qué hora","llegaste","fuiste"],a:"Llegué a la bodega cerca de las 21:10 y me fui antes de las 23:00. Estuvimos charlando en la cava."},
+    {q:["vino","copa","tomaron","bebieron"],a:"Sí, tomamos una copa de Malbec. Beatriz siempre tenía una botella abierta en la cava."},
+    {q:["copa","llevaste","traje"],a:"No recuerdo. Usamos las copas que había ahí."},
+    {q:["testamento","herencia","excluida","dinero"],a:"Eso es entre mi hermana y yo. No es asunto de la investigación."},
+    {q:["cómo supiste","enteraste","llegaste antes"],a:"Una lo siente cuando algo le pasa a su hermana. Llegué apenas me desperté con esa angustia."},
+    {q:["villalba","doctor","médico","deuda"],a:"El doctor Villalba es el médico de la familia. Nada más que eso."},
+    {q:["rodrigo","sobrino"],a:"Rodrigo es mi sobrino. Tiene su propio dolor."},
+    {q:["sulfito","veneno","tóxico","envenenamiento"],a:"No sé de qué me habla. Eso es una acusación grave."}
+  ]
+},
+{
+  name:"Dr. Ernesto Villalba",ini:"EV",role:"Médico de cabecera",
+  opening:`Atiendo a la familia Aldao desde hace quince años. Beatriz era una paciente con antecedentes de estrés severo. Cuando me avisaron, fui de inmediato. Al examinarla, la presentación clínica era consistente con un episodio cardíaco agudo. Firmé el certificado basándome en mi conocimiento de su historial.`,
+  qa:[
+    {q:["certificado","firmaste","autopsia","por qué no"],a:"En base a mi evaluación clínica y el historial de la paciente, consideré que una autopsia no era necesaria."},
+    {q:["sano","chequeo","septiembre","resultado","excelente"],a:"Los resultados de septiembre eran alentadores, sí. Pero el corazón puede fallar sin previo aviso."},
+    {q:["contradicción","cómo puede","sana y después","explique"],a:"La medicina no es exacta. Prefiero no especular más allá de lo que observé en el momento."},
+    {q:["carmen","señora aldao","relación","conoce"],a:"La conozco como familiar de la paciente. Nada más."},
+    {q:["deuda","dinero","prestó","ochenta","80"],a:"No sé de qué me habla. Eso es información incorrecta."},
+    {q:["llamó","pidió","presionó","alguien le dijo"],a:"Nadie me pidió nada. Actué como médico."},
+    {q:["sulfito","veneno","intoxicación"],a:"Si hubiera sospechado intoxicación, habría actuado de otro modo. En ese momento no había indicios."}
+  ]
+},
+{
+  name:"Ignacio Pereyra",ini:"IP",role:"Capataz de la bodega",
+  opening:`Yo trabajé con la señora Beatriz veinte años. Era una mujer justa. Esa noche yo estaba en mi casa, que queda a doscientos metros de la bodega. Escuché el auto de la señora Carmen irse, como a las once. Me pareció raro que se quedara tan tarde, pero no era asunto mío. A la mañana siguiente fue el desastre.`,
+  qa:[
+    {q:["esa noche","dónde estabas","qué hiciste"],a:"En mi casa, en mi cama. Me acosté como siempre después de las diez."},
+    {q:["carmen","auto","escuchaste","dauphine"],a:"Sí, escuché el Renault Dauphine de la señora Carmen salir como a las once de la noche. Lo reconozco bien ese auto."},
+    {q:["hora","a qué hora","cuándo"],a:"Calculo que cerca de las once, once y cuarto. No miré el reloj pero fue tarde."},
+    {q:["testamento","herencia","heredar","30 por ciento"],a:"¿Perdón? ¿De qué herencia me habla? Yo no sé nada de eso."},
+    {q:["sulfito","potasio","sustancia","bodega"],a:"El sulfito lo usamos para preservar los vinos. Lo tenemos en el depósito, cualquiera con acceso puede tomarlo."},
+    {q:["acceso","quién entra","llaves"],a:"La familia tiene llaves. Rodrigo, la señora Carmen, el doctor Villalba también tiene una copia por si hay emergencia médica."},
+    {q:["rodrigo","el hijo"],a:"El señor Rodrigo estuvo esa noche, sí, pero se fue temprano, antes de las nueve."},
+    {q:["sospecha","quién cree","culpable"],a:"No me corresponde decir eso. Solo digo lo que vi y escuché."}
+  ]
+}
+];
+
+let sb=null,ch=null,myName='',myRole=null,myRoleIdx=-1;
+let timerSecs=5400,timerRunning=false,timerInterval=null;
+let votes1={},votes2={},unreadChat=0,unreadBoard=0,currentSection='caso',presenceMap={};
+let activeSusp=null,suspHistory=[];
+const findingsMap={};
+
+async function joinGame(){
+  const name=document.getElementById('p-name').value.trim();
+  const url=document.getElementById('sb-url').value.trim();
+  const key=document.getElementById('sb-key').value.trim();
+  const err=document.getElementById('s-err');
+  if(!name)return err.textContent='Ingresá tu nombre.';
+  if(!url.startsWith('https://'))return err.textContent='URL inválida.';
+  if(key.length<20)return err.textContent='Anon key inválida.';
+  err.textContent='Conectando...';
+  document.getElementById('join-btn').disabled=true;
+  try{
+    sb=supabase.createClient(url,key);
+    myName=name;
+    await initRealtime();
+    document.getElementById('setup').style.display='none';
+    document.getElementById('waiting').style.display='flex';
+  }catch(e){err.textContent='Error de conexión.';document.getElementById('join-btn').disabled=false;}
+}
+
+async function initRealtime(){
+  ch=sb.channel('heredera-0061');
+  ch.on('broadcast',{event:'chat'},({payload})=>{appendChat(payload,false);if(currentSection!=='chat'){unreadChat++;updateBadge('b-chat',unreadChat);}});
+  ch.on('broadcast',{event:'finding'},({payload})=>{addFindingUI(payload,false);if(currentSection!=='tablero'){unreadBoard++;updateBadge('b-tab',unreadBoard);}});
+  ch.on('broadcast',{event:'pin'},({payload})=>updatePinUI(payload.id,payload.on));
+  ch.on('broadcast',{event:'vote'},({payload})=>{if(payload.q===1)votes1[payload.name]=payload.choice;else votes2[payload.name]=payload.choice;renderVotes();});
+  ch.on('broadcast',{event:'timer'},({payload})=>{timerSecs=payload.secs;if(payload.a==='start')startTimerLocal();else if(payload.a==='pause')pauseTimerLocal();else{pauseTimerLocal();timerSecs=5400;updateTimerDisplay();document.getElementById('tbtn').textContent='Iniciar';}updateTimerDisplay();});
+  ch.on('broadcast',{event:'join'},({payload})=>{presenceMap[payload.name]=payload;updatePresence();updateWaiting();assignRole();});
+  await ch.subscribe(async(s)=>{
+    if(s==='SUBSCRIBED'){
+      await sb.from('players').upsert({name:myName,section:'caso',last_seen:new Date().toISOString()},{onConflict:'name'}).catch(()=>{});
+      await ch.send({type:'broadcast',event:'join',payload:{name:myName,section:'caso'}});
+      await loadPlayers();
+      await loadHistory();
+    }
+  });
+  setInterval(async()=>{try{await sb.from('players').upsert({name:myName,section:currentSection,last_seen:new Date().toISOString()},{onConflict:'name'});if(ch)await ch.send({type:'broadcast',event:'join',payload:{name:myName,section:currentSection}});}catch(e){}},15000);
+}
+
+async function loadPlayers(){
+  try{const since=new Date(Date.now()-5*60*1000).toISOString();const{data}=await sb.from('players').select('*').gte('last_seen',since);if(data){data.forEach(p=>{presenceMap[p.name]=p;});updatePresence();updateWaiting();assignRole();}}catch(e){}
+}
+
+async function loadHistory(){
+  try{
+    const{data:cd}=await sb.from('chat_messages').select('*').order('created_at',{ascending:true}).limit(60);
+    if(cd)cd.forEach(m=>appendChat(m,false));
+    const{data:fd}=await sb.from('board_findings').select('*').order('created_at',{ascending:false}).limit(40);
+    if(fd)fd.forEach(f=>addFindingUI(f,false));
+    const{data:vd}=await sb.from('votes').select('*');
+    if(vd)vd.forEach(v=>{if(v.q===1)votes1[v.player_name]=v.choice;else votes2[v.player_name]=v.choice;});
+    renderVotes();
+  }catch(e){}
+}
+
+function assignRole(){
+  if(myRoleIdx>=0)return;
+  const players=Object.keys(presenceMap).sort();
+  const idx=players.indexOf(myName);
+  if(idx>=0&&idx<4){
+    myRoleIdx=idx;myRole=ROLES[idx];
+    document.getElementById('my-tag').innerHTML=`<span>${myName}</span> · ${myRole.name}`;
+    document.getElementById('role-content').innerHTML=`<div class="card"><h3>${myRole.name}</h3><p>${myRole.desc}</p></div><div style="background:var(--dark);border:1px solid var(--border);padding:12px;margin-bottom:9px"><div style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:5px">Expediente Confidencial — PDF descargable</div><div style="font-size:.73rem;color:#C8B878;line-height:1.5;margin-bottom:8px">Tu expediente completo con todos los documentos oficiales. Solo vos podés verlo.</div><button onclick="downloadMyPDF()" style="background:var(--gold);color:var(--dark);border:none;font-family:Courier Prime,monospace;font-size:9px;font-weight:700;padding:8px 16px;cursor:pointer">Descargar mi expediente PDF</button></div>${myRole.content}<div class="card"><h3>Tu estrategia</h3><p>Leé tu expediente antes de empezar. Decidí qué compartir y cuándo en el Tablero.</p></div>`;
+    updateWaiting();
+  }
+}
+
+function updateWaiting(){
+  const players=Object.keys(presenceMap).sort().slice(0,4);
+  for(let i=0;i<4;i++){const s=document.getElementById('slot-'+i);const n=document.getElementById('sn-'+i);if(players[i]){s.classList.add('filled');n.textContent=players[i];n.className='slot-name';}else{s.classList.remove('filled');n.textContent='Esperando...';n.className='slot-name empty';}}
+  if(myRole)document.getElementById('my-role-box').innerHTML=`<strong>Tu rol asignado</strong>${myRole.name} — Detective ${myRoleIdx+1}<br><em style="font-size:.7rem;color:#5A4018">${myRole.desc}</em>`;
+  if(players.length>=4)setTimeout(()=>{document.getElementById('waiting').style.display='none';},1200);
+}
+
+function updatePresence(){
+  const bar=document.getElementById('presence');bar.innerHTML='';
+  Object.values(presenceMap).forEach(p=>{const idx=Object.keys(presenceMap).sort().indexOf(p.name);const role=idx>=0&&idx<4?ROLES[idx]?.short||'':'?';const chip=document.createElement('div');chip.className='pc on';chip.innerHTML=`<div class="d"></div><span>${p.name} <span class="tab">${role}${p.section?' · '+p.section:''}</span></span>`;bar.appendChild(chip);});
+  if(!bar.children.length)bar.innerHTML='<span style="font-size:8px;color:#2A1E08">Conectando...</span>';
+}
+
+function nav(id,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('s-'+id).classList.add('on');btn.classList.add('on');currentSection=id;
+  document.getElementById('scroll').scrollTo({top:0,behavior:'smooth'});
+  if(id==='chat'){unreadChat=0;updateBadge('b-chat',0);}
+  if(id==='tablero'){unreadBoard=0;updateBadge('b-tab',0);}
+  if(ch)ch.send({type:'broadcast',event:'join',payload:{name:myName,section:id}}).catch(()=>{});
+}
+
+function pad(n){return String(n).padStart(2,'0');}
+function updateTimerDisplay(){const m=Math.floor(timerSecs/60),s=timerSecs%60;const el=document.getElementById('timer');el.textContent=pad(m)+':'+pad(s);el.className='td'+(timerSecs<300?' urg':'');}
+function startTimerLocal(){if(timerRunning)return;timerRunning=true;document.getElementById('tbtn').textContent='Pausar';timerInterval=setInterval(()=>{if(timerSecs>0){timerSecs--;updateTimerDisplay();}else{pauseTimerLocal();document.getElementById('tbtn').textContent='Terminó';}},1000);}
+function pauseTimerLocal(){clearInterval(timerInterval);timerRunning=false;document.getElementById('tbtn').textContent='Reanudar';}
+function syncTimer(action){
+  if(action===1){if(timerRunning){pauseTimerLocal();if(ch)ch.send({type:'broadcast',event:'timer',payload:{a:'pause',secs:timerSecs}});}else{startTimerLocal();if(ch)ch.send({type:'broadcast',event:'timer',payload:{a:'start',secs:timerSecs}});}}
+  else{pauseTimerLocal();timerSecs=5400;updateTimerDisplay();document.getElementById('tbtn').textContent='Iniciar';if(ch)ch.send({type:'broadcast',event:'timer',payload:{a:'reset',secs:5400}});}
+}
+updateTimerDisplay();
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtTime(iso){try{return new Date(iso).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});}catch{return '';}}
+function updateBadge(id,n){const el=document.getElementById(id);if(!el)return;if(n>0){el.textContent=n>9?'9+':n;el.classList.add('show');}else el.classList.remove('show');}
+
+function appendChat(msg,scroll=true){
+  const c=document.getElementById('chat-msgs');
+  const isMine=(msg.player_name||msg.name)===myName;
+  const name=msg.player_name||msg.name||'?';
+  const pidx=Object.keys(presenceMap).sort().indexOf(name);
+  const role=pidx>=0&&pidx<4?ROLES[pidx]?.short||'':'?';
+  const div=document.createElement('div');div.className='cmsg'+(isMine?' mine':'');
+  div.innerHTML=`<div class="cma">${esc(name)} <span class="rl">· ${role}</span></div><div class="cmt">${esc(msg.message||msg.text||'')}</div><div class="cmtime">${fmtTime(msg.created_at)}</div>`;
+  c.appendChild(div);if(scroll)c.scrollTop=c.scrollHeight;
+}
+async function sendChat(){
+  const input=document.getElementById('chat-in');const text=input.value.trim();
+  if(!text||!myName)return;input.value='';
+  const msg={player_name:myName,message:text,created_at:new Date().toISOString()};
+  appendChat(msg,true);
+  if(ch)ch.send({type:'broadcast',event:'chat',payload:msg});
+  if(sb)sb.from('chat_messages').insert({player_name:myName,message:text}).catch(()=>{});
+}
+
+function addFindingUI(f,isNew=true){
+  const id=f.id||f.local_id||('f'+Date.now()+Math.random());
+  if(findingsMap[id])return;findingsMap[id]=true;
+  const isMine=(f.player_name||f.name)===myName;
+  const name=f.player_name||f.name||'?';
+  const pidx=Object.keys(presenceMap).sort().indexOf(name);
+  const role=pidx>=0&&pidx<4?ROLES[pidx]?.short||'':'';
+  const list=document.getElementById('findings-list');
+  if(list.querySelector('[style*="tablero"]')||list.textContent.includes('tablero está vacío'))list.innerHTML='';
+  const div=document.createElement('div');div.className='finding'+(isMine?' mine':'');div.dataset.fid=id;
+  div.innerHTML=`<div class="fpin${f.pinned?' on':''}" onclick="pinFinding('${id}',this)">📌</div><div class="fa">${esc(name)} <span class="role">· ${role}</span></div><div class="ft">${esc(f.text||f.finding||'')}</div><div class="ftime">${fmtTime(f.created_at)}</div>`;
+  list.insertBefore(div,list.firstChild);
+  if(f.pinned)addToPinned(id,f.text||f.finding||'',name);
+}
+function addToPinned(id,text,author){
+  if(document.querySelector(`[data-pid="${id}"]`))return;
+  document.getElementById('pinned-sec').style.display='block';
+  const div=document.createElement('div');div.className='pin-item';div.dataset.pid=id;
+  div.innerHTML=`${esc(text)}<div class="pin-who">— ${esc(author)}</div>`;
+  document.getElementById('pinned-list').appendChild(div);
+}
+function updatePinUI(id,on){const el=document.querySelector(`[data-fid="${id}"] .fpin`);if(el)el.className='fpin'+(on?' on':'');}
+function pinFinding(id,el){
+  const isPinned=!el.classList.contains('on');el.className='fpin'+(isPinned?' on':'');
+  if(isPinned){const fDiv=document.querySelector(`[data-fid="${id}"]`);if(fDiv){const text=fDiv.querySelector('.ft')?.textContent||'';const auth=fDiv.querySelector('.fa')?.textContent?.split('·')[0]?.trim()||'';addToPinned(id,text,auth);}}
+  if(ch)ch.send({type:'broadcast',event:'pin',payload:{id,on:isPinned}});
+}
+async function addFinding(){
+  const input=document.getElementById('board-input');const text=input.value.trim();
+  if(!text||!myName)return;input.value='';
+  const f={player_name:myName,text,finding:text,pinned:false,created_at:new Date().toISOString(),local_id:'l'+Date.now()};
+  addFindingUI(f,true);
+  if(ch)ch.send({type:'broadcast',event:'finding',payload:f});
+  if(sb)sb.from('board_findings').insert({player_name:myName,text,pinned:false}).catch(()=>{});
+}
+
+function selectSusp(idx){
+  activeSusp=SUSPS[idx];
+  document.querySelectorAll('.ibtn').forEach((b,i)=>b.classList.toggle('on',i===idx));
+  document.getElementById('iwin').innerHTML=`
+    <div class="ihead">
+      <div class="iphoto">${activeSusp.ini}</div>
+      <div><div class="iname">${activeSusp.name}</div><div class="irole">${activeSusp.role}</div></div>
+    </div>
+    <div class="imsgs" id="imsgs">
+      <div class="imsg susp">
+        <div class="iwho">Declaración inicial</div>
+        <div class="ibub">${esc(activeSusp.opening)}</div>
+      </div>
+    </div>
+    <div class="irow">
+      <input class="iin" type="text" id="iin" placeholder="Hacele una pregunta..." maxlength="200" onkeydown="if(event.key==='Enter')askSusp()">
+      <button class="isend" onclick="askSusp()">Preguntar</button>
+    </div>`;
+}
+
+function askSusp(){
+  if(!activeSusp)return;
+  const input=document.getElementById('iin');
+  const q=input.value.trim();
+  if(!q)return;
+  input.value='';
+  const msgs=document.getElementById('imsgs');
+
+  // Add detective question
+  const uDiv=document.createElement('div');
+  uDiv.className='imsg me';
+  uDiv.innerHTML=`<div class="iwho">Detective</div><div class="ibub">${esc(q)}</div>`;
+  msgs.appendChild(uDiv);
+
+  // Find matching answer
+  const qLower=q.toLowerCase();
+  let answer=null;
+  for(const pair of activeSusp.qa){
+    if(pair.q.some(kw=>qLower.includes(kw))){
+      answer=pair.a;
+      break;
+    }
+  }
+  if(!answer) answer='No recuerdo nada sobre eso.';
+
+  // Small delay for realism
+  setTimeout(()=>{
+    const rDiv=document.createElement('div');
+    rDiv.className='imsg susp';
+    rDiv.innerHTML=`<div class="iwho">${activeSusp.name}</div><div class="ibub">${esc(answer)}</div>`;
+    msgs.appendChild(rDiv);
+    msgs.scrollTop=msgs.scrollHeight;
+  },600);
+
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+const SL1=['Rodrigo Fuentes','Carmen Aldao','Dr. Villalba','Ignacio Pereyra'];
+const SL2=['Solo','Cómplice Rodrigo','Cómplice Villalba','Cómplice Pereyra'];
+function castVote(q,choice){
+  if(q===1)votes1[myName]=choice;else votes2[myName]=choice;
+  document.querySelectorAll(`#vg${q} .vbtn`).forEach(b=>b.classList.toggle('on',b.textContent.replace(/\s+/g,' ').trim()===choice||b.textContent.includes(choice.split(' ')[0])));
+  renderVotes();
+  if(ch)ch.send({type:'broadcast',event:'vote',payload:{name:myName,q,choice}});
+  if(sb)sb.from('votes').upsert({player_name:myName,q,choice},{onConflict:'player_name,q'}).catch(()=>{});
+}
+function renderVotes(){renderVSet(votes1,SL1,'vb1','vn1');renderVSet(votes2,SL2,'vb2','vn2');}
+function renderVSet(votes,opts,bId,nId){
+  const total=Object.keys(votes).length;const counts={};const byWho={};
+  opts.forEach(o=>{counts[o]=0;byWho[o]=[];});
+  Object.entries(votes).forEach(([p,c])=>{if(counts[c]!==undefined){counts[c]++;byWho[c].push(p);}});
+  document.getElementById(bId).innerHTML=opts.map(o=>{const pct=total>0?Math.round((counts[o]/total)*100):0;return`<div class="vbar"><div class="vbar-top"><span>${o}</span><span>${counts[o]}</span></div><div class="vbar-track"><div class="vbar-fill" style="width:${pct}%"></div></div><div class="vbar-who">${byWho[o].join(', ')||'—'}</div></div>`;}).join('');
+  document.getElementById(nId).textContent=`${total} de 4 detectives votaron`;
+}
+renderVotes();
+const PDF_DATA={
+  'forense': 'JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIgL0Y0IDYgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0Jhc2VGb250IC9UaW1lcy1Cb2xkIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMiAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9UaW1lcy1Sb21hbiAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjMgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago1IDAgb2JqCjw8Ci9Db250ZW50cyAxMiAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCAxMSAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNiAwIG9iago8PAovQmFzZUZvbnQgL0NvdXJpZXIgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0Y0IC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNyAwIG9iago8PAovQ29udGVudHMgMTMgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUuMjc1NiA4NDEuODg5OCBdIC9QYXJlbnQgMTEgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjggMCBvYmoKPDwKL0NvbnRlbnRzIDE0IDAgUiAvTWVkaWFCb3ggWyAwIDAgNTk1LjI3NTYgODQxLjg4OTggXSAvUGFyZW50IDExIDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago5IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgMTEgMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iagoxMCAwIG9iago8PAovQXV0aG9yIChcKGFub255bW91c1wpKSAvQ3JlYXRpb25EYXRlIChEOjIwMjYwMzI0MjExMjMyKzAwJzAwJykgL0NyZWF0b3IgKFwodW5zcGVjaWZpZWRcKSkgL0tleXdvcmRzICgpIC9Nb2REYXRlIChEOjIwMjYwMzI0MjExMjMyKzAwJzAwJykgL1Byb2R1Y2VyIChSZXBvcnRMYWIgUERGIExpYnJhcnkgLSBcKG9wZW5zb3VyY2VcKSkgCiAgL1N1YmplY3QgKFwodW5zcGVjaWZpZWRcKSkgL1RpdGxlIChcKGFub255bW91c1wpKSAvVHJhcHBlZCAvRmFsc2UKPj4KZW5kb2JqCjExIDAgb2JqCjw8Ci9Db3VudCAzIC9LaWRzIFsgNSAwIFIgNyAwIFIgOCAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjEyIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDMwMzQKPj4Kc3RyZWFtCkdhdFU0Z05NO2wmcS8pLWU+JSlOVVg5TU9JTnNAVlo3dSVSbl1JOGJRYVVTZnAxXkxvUUsxWDRxVXNDM1tbJFc+NGdCVk8vUU04Pmc5bXVNSjouN3RtUFc3RjUtRisxZHQhJTM8YF4hUj87LkNLTkU+VEpINUFEXkZxXydHLFhJQUo+cWJDaEk2PDlyaF8hVS00JzJkVk4oMTFzP25lQ2paUFRwVCtIIWpNZTs6RUI+MTptcEhvYC0/InVJN0lGP28jSXE4SG1xPmJAIWdVXFVPN3BVJU4qZVVRZE1xYW1JVzA3RnMwZXFyNzxiYEJFOFBPb2MoVVdMSmMzTFM0V29EQiIuOCFFYjNeNSQtYF41UGhtWDAyb05HV282MiMvSWJmOV5jRHViV0d0YG1XdXRxYmVXUGtobWhvRCIqakEjPzEtUVsnUilURTJiNiE+ZCdTMks+a2xcJC8lZVhSP0kvKi1vLmc1ZjRzIUdWZD9uUCdfWldkMzhhdF4yS0M5Jz4qayEsOGc7Ql4uXWEtKE5ta0chLiIta1I9YChRN0FdTSQ0U0Z1aiEjMGRCL09pTEZqQVNoOCIsUUlVQEJUP2BpVks8TT9PcSVDcEkqdDtoNy44bVkxIXRMS2NMVEU+UDxxQzVDSWNxR09tcDU0MT5NL085UVswMEZzKTJ0RStIWj9LSVNXclRxSGFfJjljMy9DckdgYitsMTthcHMxNXVEWzJWLkZDL0xvW1EmOFAvci5HakdqYGtjIihzUm8tYSUtImtGPS1VZWZuajQtVmUoIWItKjhJa1AhJGcuJGM0XU5KXHVoOSprcmxiKkY+Il5uJGlxNl9hZ0s8JERnZjNgNVE4c1JbaTJKX1hEYUlCIk8nRjVJJGFtMzwtXG0+NFJ0ZS47PXFhO1o2SjxiKzpDJTMwOGNwZTY4c2ByTTg0Wkx1Y1tBKF10SiQyW1VjRlNFSFdvV1Y6LFQqUTdWN2UnWXUkclVfVFZsMTEzKjhsOGQiVVM1ZS5cYEpLL1xUOipOMmBaKDNkcWNlTGE/Y2F1YWgwRzhcQ1opQEdLOiY1YWI4SzxSWWNpXmUoZlxVY1prYmdhZzcrJFgsUiJOUkIlJ3IlcmEoRl1qanVaa1leXSM2LW5sb2FZUmhRRGZUPm1QUUtXNWVaQ21OSmJcbUo+YztFKS1ubUQ6ST9uU10vPWZndFMxTm4kZD9XJ15WRy4jX2hoZitfSiZdPW9OSHJaR1dqRmc/R04lbCRxZTRRJCw3NUBRWzRvWS5XKEtBPWYlYlQkJF1mIipoMiVTTCsnKFYySDJuYz1pbzZBMlg0MHNbNzRBZiEhdXVhJlQtTltMZl1LST5pQGdHSDY9NVZJXmRSRmxiPyNhLV1mOkpHbShWRVhicmArIW9lMExAKFNNXmVyc081KyFBUFwtJWBrIWwiKnBsdD4zWGlyLGN1ZF1JTmBTXGA6alhKQ0VeQFpaXUI6JVxETVlJNGlPTytqa2h1aTMoWFQlYGBnVylpbURfTihrLyMtPHMnTHNcYWBEWW8zYVUicjp0KCtGUGtqQSooO09MKiFHKGZhOlZmTCRBKEktcmVAKFo9dDlXNEAoZzk4IzAudHBpcyM4N1BGdDpwYGVyY0NVYURMSFs6QyJVTGVMcj1iPVltSVVRSDBOWFFOUF5QUjhxaDtIYnVkWzQ5J1VaXiJRbmpsQmIqJl49ciIrKzJDcUBWIWItXG9dNkU5SWVxJT1WcUFGIyZhWkxiIz5cX1JeVEddKWtbbl4zZkdALWkoa1tsIl9pYGtAQCxMKVYpPV8hUUdBSUhiSzowSGtaLmcnP1E3bStaVy5WYiY7Wy50PzQzOD5GRiRPNkVSPUQiZlZvLDFoJFlJP1FGL0wuNk5NPCwwYFlbWCwiM0ZTOis/W20oQGcuWl9WS3UxZjhTbWlpalJwMCdRUi42T1BhaU0hTElgOSdcNmErQHUjLkY8dHA8LjVCT0RtPixLW2UsZy0qUEw+WjJBWztqZCo1ZUE8RjA8PWFOLXFmaCs+MWJrXkZHNGdPIltKLSphImRObV8lQy05UVxOY0tDO11hKXIsI2hpNUU2WGlJZFtFKW0mNVBeTTUqb1QoZSMiKTdULlBMYU45SlUkRF5kWC4kWGVQMU1uL1hbQ2lNW0RWPXFNTGVuaUdLWVxVPikxOGJ1YV05UnFMPW1rMmVfNHNSZzZmYDJoQnQlW1V0bHMjV1soNVZUdUM0JU02SVw9XFdHT3U2PVVRZ2YqSVdqUlNqRmhdMkVVIXJfaSxBJUVvLStaVzY6QFxjWXIjYGlgbGpmV2I5bj8iTiRTYUIkNExVV0RtXVlqZ0c1KW8lUCtDNj8jKWkkLD9FUWUjRHI3PmIlTUQiJjxlP2xLMldZIkRbUS1eM00zJFYicUUpbUJeayd1ST86QTFQLz9DXDU5XjZ1Pz8+NFEhbXUoQUxnc2VFRUBRPEdBbEZHM0A1R2dwR2NxTmFYJEYuNFc/RFhnPzM2ZFhCPUsvZWgjKVxNXSdqU15lbkNJay5XTz1VZUdvYj5QXlJHO1BPaFlIRiVYN2NiWDVPRkk1M2RMOXQ2SilmUVFyaUYrdGZgPys1TDtBZVtGV1lETD9JSjArM1JHXXJyQEkiP0UpXjpXPEI5P15NT2dENS9iMFVAZk91ND0jKCNGU1I4cEI/VD1mYkJlSDdFSWQ6cV0/YCxgc1Y3LiozQVUlRC9KXy9aQUMpLmlvKm0mdTt1JWwpTmgsJDdpSlNgUVVETztTRVA0aSVfa3JrSXU6TUNCNkQrRV9CLWdeMk1yXGUuW0w1cl5LT1tCWUc0JTtLMEkyNWFZaVpxKUw9Yz1DTjNFc1dXaVBzW0BaJSVsNSIjKmtpazc1XyRmQC86JyZTMDgpa1NXL2lBUUUjMjo6YEJEaTRiKmJDWEdzJ3RTM2g6Qjg8IkxLQV5UI2pLM0FdWEE0Ty90SGNJZVkpZyZZVz5wZ2kuPDNpW1JdNUgvUCVXPVU9YV8vdG1TRlZZLjMiJFdzPylTKlEzJkFXNVJFSXFOPjdALmY/MTxfVSQ1Q25NZ3RKai5cP0RhYUldayU2MF9dInNFSj5ZZWthMUBhcj8pSS0zZEVxZmYhMlM6YUlPMz81Wm5pIiFbPEdobyhZMmQqRCMhcTAuaCpSKj51aWApZjdvJVoxdUksPUo+TUVMTTdJNzklUTc5LkQ3WExHOkc1LV5OS1ghQXFidVk0VychSzIrPEQ6YkVTLjUsQXM6XlBdYj8kcTdFTFBIREpuUzAxJCVbLmRiKWEjQ0UwVi9pP2cpPyNzZFk0JUg5OCkmVG5BSEphTlVITk09TEovO3AyOzNPJ3VxTkJUQzRgLWpvKGQ/Pk5QQydaWSVVWS1gSExZJU9rViNAL2BUWTY3Rj5nW0ZHWHFuQjxiY145IykjU2JdX2FoLzVfS1pwLCQhKmwkNjRMaWlpbS4hRE0vaEUnUEIzO1EsRiFrYGI5Qm5EQy1bZWw4NyhXWDxHSyppUjc6P207dDRGXzc0ZiNLaDRfWWBJbEtUZUtOV2NgLD9dVCssS0Fyay89YFBEYSwqbUJlYzM+MCpfP0ZhTkhocCVMODBycVxPMVVSdUstMkxWOjI6XENNSkpobihhUVMqal82ZDhFOD8xPTZMTS1rblR1ZUhgUUZRNXVaXitPZT1OK0xgP0wmLy1ZPCpHKCtsMURBUXBGISZta1BJTiJoMmA+YTtXYCpUL3EqMUVCSXQsZHUjcUdJQT4tS2NqMSksJVNkWVZ0XGslcmpGTC1VPEBTNyZGPEVeOjRtYD1wRl8xOjdLYkM/cSJNXlsuKGZOKnBoM1RcYyUucWlpMj9ZZmRaIStuVFdKQ0UwSDtER3JVYUZuVUZpTVBaITFVSGhYTilbPFdNM2BrUFU8KTIlPVlNQkQ2cF44PSNyMz1jWkRmUmQ3Sj1IZTcvWj9QLV5hJkheNSEoR2BWNC9nSzBsOk4pYSlyQiNBUXUhbEdcNCZiZm8vWTUuVFtJI0M0LnRTUCp0MioiKyo+ZShdfj5lbmRzdHJlYW0KZW5kb2JqCjEzIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDI4NTIKPj4Kc3RyZWFtCkdhdTBFPkJjUkomcTgwMWQlZTNTOHMkUCJvJmNmZWxbPjs1W0Nyb2w2WENJZypIX0MnLTFLZFlZTVYsOz9WJzRFRTdUbDAobSNUWkkuUFRSKUgjTTJMWURjIjo8ODI6XGJcXSNBUnI9cWU5PztHUzxFRjVpbDs0Pkg0RTppJDpGKkJUZjcoLCo2LkloMXJHNW4wP2B0LjErMTw5X1Q2ZGFlRERBVSJeUU9jLFkjbllyVEgqVi8+T15gYzpLTTtfTl0pQVkyPkInR05lO0E0VTVNNjhzVCJVLClJZj1ZN3VbYSgjXis2cmZLM3JiPmFTRS0kYjRdUkpdcShxSDlPSlYwTzlEMjZAOi9JKHRwcmosKVxwJ1hsYCNRQEZFO1RIZFMhNzZ1SGpLN3EuM1Y5a20rOU9LUVtRJV5FWS81IyNjZ0Y8NUxBQmRpSkFQdTFdPiZbRSQ+JCtHVWZoKlBRRjMiSmBMJ0lsM1EqIXBCW08iIyNLaDhjVG5JJkwsb0dWUCE/OFwjUzZPSEM/QEkhMEstWF4sUDJQPmVFRyZNckheOzh0WVQ9TmYtVEAiTChwPjBwc08ra0tVUExIbG0pbFwrXlsvQWB1P2BQYGU5IiYjJi4lVHRyT3IyalZjKT09NVtZbU1tLjgmSyIhRjE4Zj48czxBYGtgaG5DODE4LjBCSFtqZyxMN1daN3NnJC07a1A3Ik9EJVg4ZSpLNWxSTSEhaFRvYTY0dW5bJyhyaWEoYExPX1RfbmJSQDwkPSk7Y1tiMUk7MV03bFBJc0gpTUomNmEpWl50WV9ncDNPYyNbR0ktLTI6a1EuQz03XGBKPm08YTp1a2A8Iz1PJGAkKW5KdSVTbjRTKGlUJ1JZKFdfVG87c18yYDMlbUY4TzhfYT5zWlBDJihEbVJHW0lAXjctImZtYkEuWmckZzRyJE4jNiVFV19hQDVdMlpCQ2o2KEklQVVPLVsuTTVkP05FTFlnRSYoa2YqSitIM0xdXyVFLFo0Iy5HPiNVJzpiLmFDUFsyMVk5UzdAXWRWQC8hZ0QmPmsjcTMjXTFiaz5sb1ltaitBXzEiP18iJ2BUc21PKW9bNUsqLlVmTmk9QzU1JUFqaSpCRUBZQFRlaUtRNWkpVjE1Zy5cIi9UWWQ3WSZTKmhWPFgvaGFERkNVViNFT0FddVVQUyg4WEgyOG89YGVLM0BhXTpcZFQyVzk2MCwmQ1xAJzInK2IsVEAoXmRpbExSPUlrRkVbUSZwLGFOdEI5ais4V1t1XGt0bTplZWhVPTdmaS1Hb09iZ3RfJS8kXSEuR0kzJGQ4RFdfIldyaDw+Z1kiR21EXUM4OVopSE9uSThzMjZhZGBjIWowXGJoI0lhTz89VGhDTChmLF9uLUUqcERCbGFyYkAxRVZMbnRzTixVL3FdVj5SVDhCMl9MKVloXEhYV2Z1S3JAI2hvRG9hV11STFprJShvL3RMSGNVWDxpXVgqMDVzL2F0UT9YWCI7PGNRcG1YYWRMXS47L2k3IUZFc0xbWylKJilGX1gnUSU0ZU9gWixhTFtcbCUyMCdjLCpiMDw0XTgsbDNHbCdXTls0NUQmWjxnJiVQL0JIaUVxdDQ7QGNoZ1RqYUA/Nzt1LFRnTTBSa14hVVs1N3BjO1ZRUUJWNCFHclBCIl8wNyluOjVMQio9UzA+ZSs0YXJhcWsqZjhBJi4zUiFyXWNRPVQmMkE6KjBRcHJyaj5XLE0uWCZTTGskajU8Vi9dczUtIUFMRm86PDdGLltNZDQmOFU1M0kkI2ZBN2ZsKy9Ta29aXE4/SzlOLC5sYENlITJxU2cucVRDRFVSXz9vYUY4PWs9VzVANkFrcTBUbHViN0U+aV1abk83MlMkajtEWDRRU2VGQktcI3NpWU1bW1EsdGhcPmpmLUZoa2pIKiNPIVwsLk4rKmZEKUhNa101SVxEJmxvL0tNXVwkQFlWTXMuQkAtTlIpZGM7YDpgUUxIPWQ/JWVfWyNDP0FxJHJvVS5Cbm5SWEpwPip1cnJTKzw/SzI3LXVmKTxQdFNmYUlTOHFjZz87SVJ0NEpsQVZNZHU2KGxJU1otMi1gSUdXcTgzKjlENXNoM1VwUUdscSVUNC4xSlZKQzxaInFAWV8zUkxcRmRrKFgxPj5uKVBPVltIaUpiaUk0PF0yMTo9UyVLQ088Lkpxbk9bUkk5PFViPThGNydaW0FrWDA8VlFdJlxdXCk6OEVGQmBobShlJm9RaTBQRFtmLVRwOXNQMzk2ZSk2KjBzYyMpIj4iQUtOVS0jRiEzKWloVTFmWFRcQ0tdVVxcQkZFXl5DTT89cDZgViRnLFJBTW8wWyhiV0BgMDIzWkB0LCNCVlN0JmcsQDtnPTUkYlZKbyZEaTlXR1xASlMjYWE8UnMhdTwqOC1bS1AtLWY7QWtkR0Q7Ymk7aCFAc2lPWkN1LiRJUWolI2ZmODk1b2xWODltMjY2NltIX2YhLmJxbyIlT0h1UnJyRipjLCNIUUxPKEZFLSpnXFckP1FQLS1LQy9lLkR1aTkiJWAhcXIwTjs8cVBjYnQxbyQkNVAsJDE5Il83dVgnSUQ/bTdrJVpCS20mYSYqNF1cJ1FRYTZaRkElQkVVJ0o2QT9RJkNqK1duYkpuYmRRTjJuR0YkbWJqKyE4KiVqMDUvUEx0XlcsbSxwcS1bUDVANidrMGY1RkxWSyJ1L1Y5NChHV2VUcTJWUDxTZDMiZCheUzQkbUE9KGAoaVdDVl1RNyVBY1s0J0wxTUJ0OHVcP1IsWydEMXQsPnBrZDxpT15qY0MncC0ydVJJRGZDIj8qYVJqaTM3YTNhJ3NwNiUyY2tUXjgmJ1cyLmo0S0s6U1orXCZYdWYrKThHbFglMVVHdUVAXmhWZmJnISFBZ0YjQExBblBncSJrImRdMytbNSMhJlJCISJxVCg1Q0hGQ1MjPC8wTmNpKlNRLD9pMiRqKiorIkUhMT1dUDgocExtVFs1JUI/ZkhvPFJqKys8SlZMWTNgNy4oUmVJTkFvQGxrdHFqPVgrYFo1I2Ambz9IZitcITprTj4oblVaWFBcRz4hIzM9OyglJ2I9RGpCU21CRmQxNlZCbCE4LFVvPVpWcGZLMkY2N1NKIik8aCI+XlVHMzklUlFhT2c3Yy4uaEFJQC0lQFcsQF4uXTtFPm91ZV9tSixfVWxvbExFcmpqLSkuL0dkMnEoYy1oZVdiSE80NjFpR1NXOVFoN05NLEFPM1txS1k6M2FBcWBeXlFmMzEqdCUtQFcsOXJsNDwhck47ZmFBKiNGZCFZdEUtNWsqOkU1PF1RNlxOOGo+Ykw5W1hGQDpATG1vKj8pXUtDXiFRJEBGZj1gJVlwMFhIO0MiK1dfXk0tJiNyQD9MM0pnRWs4Nic5X2lkbj4uZSRsNWpkJ1liTj5tOGhdRVtWW2JQbjgnPm1oJyZJYTBdbGNkLDdIdVxjMCpvRiVwOTBDLEBLR0RaLCUqUVQ1XyZWITFxLiFRMDpKLlIhUilPKFYlMCtGNGxmdCxDND43N0YlSi0hRV8wQCE/XkJbJHMjXDAsLXF1O1orM0hkXE0pPGsxQT5OIzMrUSFWIkNcX01tOCJGOTtEYC1QaUwvSG1CX0cuVD03Jyc9XCxcTGFWOGBuO2I+QmptRFUnQmsjNiI/OD51OnE3TE1obCdAblkscmtfSllZVElISHNPcGkrUz5XWktBO2xTPzpZOVwjckxvXDJIZjgpVGosdSZnTzQ4JUssS0RQQEFNbF8nOjE5ZD9IWVNSTixKQV9xUGQiPE0hMCQpI0hEXlN1Ln4+ZW5kc3RyZWFtCmVuZG9iagoxNCAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCAxMzI1Cj4+CnN0cmVhbQpHYXQ9KmdKWzwtJ1JmXitHNTZlaTIpLiVRaSM7Y3NiX1UzbFNnVVM5UlNMY2JXRDhvSCxUYiIwVEBHKS1IOjAzdTkxIWpSXjkiX0RqLG84L2ZET19qZDJzZy4/W0NmL1BWMSZjU1dNOD0pUG5oXVNwOVlKMy0oMDFuajZTLE5uOTI4R1Job1c6UmBINDNXWSZHX1tTJD1KYSQrXTVeRjNNaXMrW2FHYEpdODFKN1xAb0pbYEwpckMmJiQycU9zRFI5NyUjZFgsdDlwaS1vaiM6Qk5cdTpRZzwvT3FGUSFxaC9kR1g7QU4zJSVvVihDbnAuNUdANC5xWiQqb3VhTThBQWY3T2M9TVBxQ25gIkYuSkNGJmpZa2Y7UlQzUFVRL29NdUJaQE9yNzNxckBQZW1cbS1ySDsrZktwZjBYZ0s8WSw2PWJPPi1fQl9NLmZCbiplXy9CaHIhPnM/WTcpSGNKQD8+JHEqXF1Fc0RSJzRVMT1tZGReaj9LQls1NlRBSXFCRj5eZCprUGFBaFRpO2AmbTBHTTUwRzhnKU9Ba0wtRkQxbTM8SC5IQ1JFNmA3JG43OUFrOFg4QC8/aFJCPEYpbEJsJGY9I0RBZy5qQSRYMCQjOyhKUCJRYSo6W2Zwa2UjZj0+TCY/P1MmVVFOYSI/bl4wMTQnImQ5aWVcJm5nZ0RBMkciRElsUSRhZ0pSRitlQ1dvQy9DbjV0QGJWJ3FuYCw/YyktKyovSEZoK3AjXyxNSTJYJEErImFuKUxaP0tEdGdUVDgiU1pnbExVXmtfT29JbkZMbUFeanBfTV08TGdxK1IyQjxzIU1yJGJpbEsyInIiOC0jJU0vPS1GVHAxaDk6UiguXlglYyVYdVQpL1MxYjFELzNFMy4iaVgmSiwrPDtpOEtWc0w3c2lUUDIiIyFUb2lzLGQtWE1uJmpuI3JWVTBDcUBHO3UzUnVFT1ZERDFeUF1eZjZuN1BNM0xPV0Q/dFdnPS4mWmI8OU5bMVZDKUVOSz9wMTAzPFE0NE8+SU1GOCRdWSRAXWtYPTU4KmJJVkErOz4mKWNhZkNYZSYiVjJCVGJjVlc5b3NzLDIoQ15XcTRdLjtjaURvUD81P2YvODY3RUNVSitSc0huZCxaVGpWR1NWOlZQUzdpNHVbZyNxL1RMMF85VEklaUlkTCYnQUJJLTxQdWVSZDZ1b1BcWTxGLi1FJUc1XyVPMWlgYWBRV3BtYV1lRGxyYy4nWWEiXk9uT2oyI3QiU28tQF9yQUVSPk09MkhSIzt1XVtaclwuRGAxQjF0PWpPOUhNV1ErXFloTzswMEMlT2RkRzo6Ml5raCNXMl4jSj0lckhlU1JeOklrblw4LVFCMSwmWy5vcSdJQDtNQEdUWUQjTiVUO1U/NFhaMyowMVFmVSNKMio7WnMmcGhXYTZPQ0NBUkdQTHA2ZkJAK0xHOkMyIWcqQi1uYnNNVUIpJmNVU100XipPaG1bNCk3J01yK0Z0T0FZS3NVUFYsbTFnT2pLVUlybWNuJkk5Njklb0k4PydwRWxlJ0V0IlhENypPbCZiP1pddS1EbyxuKjVOJCVHI2JDIk0qUm0raStaXUolLTNsYTJsUENTO3RUKXVQb09lbFQ2T1JDMUZYLjVJM3MvaSZaUFo4byVqblwnYE9mW1xQW0lWZkBOaSM3bWdMb2ZfWHFrSGhLZW5WVDFJL0IyT1xycjMlUmgqRk4lKD1zZUZpWD5uLSotbCwubE4rMWkycTROYW8+XypmMlZ+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDE1CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTIyIDAwMDAwIG4gCjAwMDAwMDAyMjkgMDAwMDAgbiAKMDAwMDAwMDMzNyAwMDAwMCBuIAowMDAwMDAwNDQ2IDAwMDAwIG4gCjAwMDAwMDA2NTEgMDAwMDAgbiAKMDAwMDAwMDc1NiAwMDAwMCBuIAowMDAwMDAwOTYxIDAwMDAwIG4gCjAwMDAwMDExNjYgMDAwMDAgbiAKMDAwMDAwMTIzNSAwMDAwMCBuIAowMDAwMDAxNTE2IDAwMDAwIG4gCjAwMDAwMDE1ODggMDAwMDAgbiAKMDAwMDAwNDcxNCAwMDAwMCBuIAowMDAwMDA3NjU4IDAwMDAwIG4gCnRyYWlsZXIKPDwKL0lEIApbPDc1OWJjNzFiMjg4NDA1OTFhYzRmZTNhYzlmNmU3ODZkPjw3NTliYzcxYjI4ODQwNTkxYWM0ZmUzYWM5ZjZlNzg2ZD5dCiUgUmVwb3J0TGFiIGdlbmVyYXRlZCBQREYgZG9jdW1lbnQgLS0gZGlnZXN0IChvcGVuc291cmNlKQoKL0luZm8gMTAgMCBSCi9Sb290IDkgMCBSCi9TaXplIDE1Cj4+CnN0YXJ0eHJlZgo5MDc1CiUlRU9GCg==',
+  'campo': 'JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIgL0Y0IDUgMCBSIC9GNSA2IDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvVGltZXMtQm9sZCAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjIgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago0IDAgb2JqCjw8Ci9CYXNlRm9udCAvVGltZXMtUm9tYW4gL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YzIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNSAwIG9iago8PAovQmFzZUZvbnQgL0NvdXJpZXItQm9sZCAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjQgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago2IDAgb2JqCjw8Ci9CYXNlRm9udCAvQ291cmllciAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjUgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago3IDAgb2JqCjw8Ci9Db250ZW50cyAxMyAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCAxMiAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKOCAwIG9iago8PAovQ29udGVudHMgMTQgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUuMjc1NiA4NDEuODg5OCBdIC9QYXJlbnQgMTIgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjkgMCBvYmoKPDwKL0NvbnRlbnRzIDE1IDAgUiAvTWVkaWFCb3ggWyAwIDAgNTk1LjI3NTYgODQxLjg4OTggXSAvUGFyZW50IDEyIDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iagoxMCAwIG9iago8PAovUGFnZU1vZGUgL1VzZU5vbmUgL1BhZ2VzIDEyIDAgUiAvVHlwZSAvQ2F0YWxvZwo+PgplbmRvYmoKMTEgMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDMyNDIxMTIzMiswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDMyNDIxMTIzMiswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iagoxMiAwIG9iago8PAovQ291bnQgMyAvS2lkcyBbIDcgMCBSIDggMCBSIDkgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iagoxMyAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCAyNzM1Cj4+CnN0cmVhbQpHYXVITT5CPzkrJnE5U1lrWFYxQiVZNFddZGBXRGdFMiZSTE5pXWE2OlpaLWpBIisvS0tvPEciP2JiRjc5bF9ja0EoVVEoTDRQcmFya0BYPz05QjtRMj5Qal4hJ1k4WGotOWZlSz9ZRU1MMTdyMSVkcks9ZjdkNmdCcGppcVJbU2REUUQwQV8mXGElTFdnbGlRMDJSOE8jaDw+c1RnL2YsLj9CVEo5ZkViWis2a2khblI2Q01SYTM8OiNHcyx0Kk9vRlpESi4uLV1QczRkZU5fPmRZa1xUcF5aISloUyNGanJyLWg1RFUjJlIkPEVKZ2RCaWdgdEI9RzQ6ZmtMaCM8WFZsSDNhOkZVJiZwMHFsPFpLP21xXkFBZzAmPjZlOHNabz47WnIwUzVAXD0nWExZODtoamRLSS0+QEJuRztgRi8yJjIkTC1yci5iVFJIX1wyYyUhbT5IPUZlYEtFTTxQLF1uclYqXV1TWThKKS86VD5laGMqPjtfclFITVpJWm1GPSxwS3VOcUJZLUJxbmlaOXBcSj87Q1EwZmw7ZSMrQ2pFRWwwM2ZeP0NqR0AnQ2hCPDEjc2oyJi1JMVVzIldQJWA9PWtKUmYnX19TYyI9WWhRLkQ+JlFxU09PaTRAaT8tTE9WKnB0V1EqKDFkMz9bP0U9VkJIKFJqQkEzNWVpTjVBNmtoVDpuVEQ0TnApVWc0b1BUWUZmZFMhN0tCJl0wTWEoS10vSzFYLmppJUZOLyhGOE1mOXRrVyFcJ0IoISs+IllhKzBaPF1UMDJYOj1GIzFzOWExOm5FQUZwYmE2XWpHX0QsX0NEOUMkNDBZQDNfZVBvKk9TST9SaHBxaCh0NUhVZ05CKlh0JmU3ayIsVHFTbjouaGw5PF89UHR0LmQ6PjZOQVJXXjw/XkAsTjU3JFMwQERnJ1lNQyFXb2BHW0Q0SihFUT5BRzkrMGZWVE9fQj1ERF5uMzVmUV9fL19qYEpSUFMrdSE3aXVqUDcyZiw9QypOSys1VmFtVlk+TG1IbkwyJCZwM2lXVTlwNStNOj1aLCI6NlNpYFJaNFdmbyFwJS9RaFpycXQxbmg/ZGo8LiRdR2B1LFgwZHFPM19SZjNSMDFqOmVoM2A1VCsjVmNaKCM7OlJEY249RkA7b1peOWlpJ2YpK05MQFkhbmQqblQiQWBOUjZjZj9oJyUiJWokUVs/SENNb2FqRzZROTJkTzlrXj03TkQ2cjlgNl4xVURlQlQpY2dTQE0lWkJ1Sy1wL2tEQkEoc0FWQXJWZFkjPXMydFQmJUYkMiQlXDNeWEVcJnAva2dnbmgnbTBeXVdIdUgsN0IuVFc3aU1gMyFVNjdPTTRtXzZSRFlLZltlRjZXJktrOCRGbVBPMGJiI1w7MC1aV2RxLmNEJU1GYWduJzsyYHRGUj0sP2tkSSxsR0dObjA/ND5pRzw8MCYiJi43bGQ3RHRtLF5FX2J0XXRlT00iP2QxcilkaUInXGU3Yl5HY2c3PnFyc0UnRl1oK04lYEVkSj5ocilPUTxLOzIoTm89WjlaSmBvcEIwWF5VV0BSJk9TLVQ4MHQ0ak9fOShCKm4pRkE6dWE+QmZqJEJUdWIkZUA5LFkzckRdOWwqN29VI2k2OkBMTVc/LGwtRT5JIk5LI2pJM29vTkhLJVxlXFxsPCI+TzA6W2JRalFVUG9BXyxvPkMqdGRyaUw4dWghbGN1Ii5sKGhmUVxGTlsqNS1CSWgyLG5DOzppMFlFJEJXbic7QlxYPysrL1RAZW9LM2QuQkNJMzVqMzRxNEo3RD5NYi42OVZpXG1RSilTYTpVXyxBZmpfKllhdWMkcV9MNDMtUy9iVyFfO3ElT1I1aiVXMU0/SGYlNFxrOWlmXStCJ1xiYDNLNG4mYShXJSVbLkI3QE9zMl9nP2FtQVEzQHJSU2wiM2M8SWxsNVQpMj9QNmRzUlByYjlaN1wmN089L2lfTSZsQVs4Ol0pW29AX20paExbPzo2b1E9OXErcT9LKS1uOD9vdUFLNGwnVy1pVy1acGYuUzZPVGNUSCJOQGE9TGpda14hUklkU0ZJKz9MWE51PHJQSlgyLlYkPUJlLUpsUydhIWgvUiJmXUsyYD0vLG9mYzImLlprQkwtRkVbTiFeYzQ9OUhMIl5sVHJRb1pibXIjQFZYQSFfWE5PUEBrNCRLXD0vU1YiTmtrSilHMz8xSDlQO1g4azpQPFFpUCZgPThJNiVrQ1xZQ1RAPEwiPj8iJGEpTy1IT00xLlteVGNsc01ZJm5XM0pfMG5UbEc+UXBpaGIycEJmdVQ+Yk89LURZM0tgJj1OS1YxKC4sbmhjLix1WF9KRS4rUlw0NSY4LVNNZWNnRjlBYldALE9jPGZiPlFVXV1kNjNdKVQoci4mNUU9bylkJi4rOlApWSQwOzFjN050O2g4czk6Kl9TKVJIbnA0alxEKTAxKTFrUzFKOCNDc0taamk6I09aal1QQl9hR0xJWjEsJi0iXC8lTj85PUNQcyhWOnMwTmo7ST8xJVUiLVVyb2xCKkQkNGs8TSMyailbLldeQiYoVTpXM0FaOk82SkBaWDpOVkpPc3IoNj0mWEZYallMMFItWSdeOWFzWzhFL1IoPTYvP1ckKF5NcUI8YGgtQy1FNzFjLmQkIj5yY1lQWTJRaj85QlIyTixuJig4XCJtNC9YPm9BNF1HJz4xKmZTM0RAL1pPKlZxMjJZcEpSV0JiOFtYaTlnRVZsLDY8XSwmYkpYcEUzOkpPYT1bIUovTnQuK1BTZj1Lb249PT5CVUo8KiImKzRNNGxbcFZwXFdwOExoWlBYQTFDUTxtNlpgUjFwSlNpX2BcRjxBKXBUWTA4ZSJlITQpJl4kLlMtQWp0dE45XF5HOFQyXlA4WmpGQTZkbD0nQ2RaUkIqSGgmcz5tJWwkMzsrMm0kTTdBQlk2JlpobixRTyFePW9yNU0oL1drOCdRSlhzUmBhWWtiKD8kcE1sZ1k/U3FuWydJI0FTL0RGbzQ3UWM6NihsPWhNbU1SJDFBQ1I2VG1GUTNkXzlSVWdiXkx0K0hZcjo3X0VIRVZUVUEmTmghMVlyLlU9PlpfcWk8OjcwRT1SbzRHa2gpUy9OalNYM2MsMmRZbWdBanFaX1RfSzciM3BpV2dJNHBhVjtHYGpGZUQ1JGtNQlhgOk1nJy5rQD1xWTMoTXRPMV4oPkVJV0s0X2lFQiIvOytZR0pwKE0sWSQmRkFQQXMuQUs5SVlhQlxNLzd1V3RYS29qSDk9bEpDJWNeV3VcYVlwL0MpSDpjPS9ZXEBgdWZUOz03MSZZJ2VzWFxuai1BU0FIJVJYPFsmZj9LV3I2a2lfcUMmJkdLWDg8Ozk8QjkldDhqJGRqMUFBX1svR2NrPj1DOWJaZyMmL15UNXE7N1F1R0pSWG1jZXR1SmFnTSo7cyYvO15GOl1BIWoyY3NsUClEI1lhWXRmODsqY2hRa1NAXCc3Mz9hLF42VmFLKmtxKzpdYVk3aDdSUFtCXzhFREUhNmwnaDAlMXREIiUnSEEzI3RsOkpmRUNmT1FDMV43OjdYb21iREkwXHVIWDBHbzNMQUM1OSpPPSlyZDhIY1JNRE4kJThLUCIvZ1dIWTBeaHEvdWNUcnJeaCptRTV+PmVuZHN0cmVhbQplbmRvYmoKMTQgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggMjI0NAo+PgpzdHJlYW0KR2F1YFQ/JCJhWSY6RjVVXDQ9JGcuS1cnKCw7MShWPFlCT2szS1s9ZkE+ViFrI1s7Nz42MzBZaGlhOlMrT0hjJEtNSE8vU2BcVD5cSyZAXGZEZjhGJ10oY206SiFDWVs9alg0WUpqX2teKVxRUixVcj4+ZyguWSFYNyhtV2ZtZ1QpQSZeayZAbS48Z0gmWT9vLTouL0huaylaOj8/VDNJWVBrZzYlX0M0W1g2cEpQREtXXj4haW9kVCYsLWVJWVs+RExZIVpuViNmVjprQkdRRVooTFkkJFRhKExVYm9DNzNVM2tfJzJAV0psRD88a2RRailiJkkjUjMsNjJyZCFsQDU9SSZSWkRybGA+cE9aamJXV2hrazAucGxNNXIlclUybmpIOFA5MEtFbFpNaDV1KV9mODNKSEIhOkd1WSU4ZEYucSE6M1hEXURFUD8/USgwMHRxOEFvaWhlSU1fLlRlP09zOiEiUXJAITIhdGo4RVxBdUA4ZSU6ZEt0VmRhSnR0PjNtRiIjZS8rbzphdSlBYUQuOGBsOFZdSmhTYTNCKFlBJ0hlbE9JMmtWZlpENEVhczMtNCJVTEdda25tUTAnSj9jNC09dCo6O2wpczpLSFZ1TGtCRyU3KiFkMGVWRDkyaWM+JVBVWXJCVE1JU11SKTFwNFw7L1JxTUgoZV8/LFw6I1kzN05WNVNfL0ZBM2VWcj1HVDdtbC4yW0FpNiVxJXAlZlFLPWMvUkRjZFhbOlYtLSVqYS1vSWYyL29kb0EiYXQhK09KTE9rYjJDcGdSb0MzLFUoOVJtSD91LUQ+VChnJTY8UUFqKWlHX1knP0JXO0JzOV4sUWIlVnM3b0UnZjczUHM8OklzX0RQSGw1MyZvPSw3WUJValRBYjNlLTd1PylRWW5oO0kvW2hpUjIsZFxEZGMhQl5CUFxzVSs/K3I4STheTlIrVVVnWV05LkBIVlklZFInMjdYWkxNIltTPS9CKERgb1BeNmFpXzhcI2M7XixfZTskWUpnL1VAcEtwYjhVWFBgRz1vKz1vOVFkcT42UmdXZjlUODthYCcnbnMtRTlJakprU19BO21MI08yTEA+XFRLZVxabDxOInMuaWsnbyZBbTthOk8oaWQvQ3VCU1AwIU1VaT5tI2xHSFwuL0QlIjhSXyQyciVFaW87QDxgMikiZCQ1clw9ZDJJPSFLWUFpQjNwNDBeI0IlQ2cwI0NMQnVeVmFQPjAyZCloJTJMYkI2ZXBiO3VqQyUjVGVlY1BbRStgMVwmak1CZGFRcVNcYnFYQ04pSGkyWHEoQnBac04oWFVSOzxhOEIrJ3AnYzFFZGJFajxrJkFqKGFdJDtxUjo/NE4nci9HJXB0cElaU0FkTlFWLkUwM286UzpOTCM4U3BUK11QXjUiYzM7VzZDYnJadTIyYkBNR25lZm1sKCI4QzY/WiE0NU4pOjxGdVJlZTJTJTViXSVAJzpAaFBbO0g6IlE9bypkKjIlZ0Bya11iXEQiL1NUPjZeSSIuOWhJVTUqQj08ZztmMmQ9KjlabkZsSTlBWyY8TFdLYl1BTC1jMHRjR2xcaTxXPzxtZT5PSTJoJFlUZjAvJk0uO1xmNWEoLEBnY0xfQkZVYTxOKUZHK1ltJiVxbFNuVlBuKTAsJGJyMmBha1UwI3VYdGRVZmFnO2NFJDdCNDEqcHVhQi9eKyVnKTpPVCdVLG42YWEqXUdsQVosRD0jS0tYVTMqLEtYXilbPzg+X2FNTSY7YlVTVTJQZktfQG8yVFoncU5iY0EqaSlYO0YidG4rYUtkYD42Ilk3OVErRC5uOF1kNUlwJz06Tl4yOl1rNGFbXzorP0g/WlZlVXUvYCpPdVglazFZOFFPcytmbiFvRClhTlFKJFc3bUwrPVVQWkhmQ1VpQ10qYV1LSGtxYXUkLyMsZ1JKI0cuO1x1SmErZ1o1X01UXC8tKi8jZGgpIjBdLGtEQ2Q8OCE+Kz1EZGRka3FJMFhnQElARFtVb1whaj8/PkEwMzwoVUw+MytjZyliPy9YXGEiKVI2YkRmOGotdUlEXUlBNEswPmxjQjxlRjpzLEtLSGRkQ2o6OFUzRj5IbD00OG0wTzY+dU89Ki0/b01wKF9WWE1sMTBNYWs7WipkIUUvKXBSIjhHYF4iP003bz4sPWxnLltnOV9maUg9OyVITjtyQTFlQUtXX0lSXmVRJkY7ZjJmWzVQNmwvZVs9MFxWMEs3PmFwJDowdG5mREdJWDtVZ1hXOCc7JDBrUVlgK2xUPFI2L2lCbC5kVDhSPThmaCtUSTYzKlJVKWZbKTJscSk7OWBBP1ksUEhFPXMoa3Q5JD9TTFtiM2UsYjlibSZNRXApbEQ3NUpkUV4qXF01XERhWCo5VGBwVylnVnRNZEZiZWxMT2dXP1wjIj9Hc148Ulk/IXFgJzM5PUhecV5lSExPXXJhbjtpSGtaLTw5JV8xVzhKIiZIZ1ZPZzFaMDwqY1MjX0IzY25DNWFnZDMlWlZUTkdbUms5Z0dUc0QlR2oqKFBhWChPQ284JSt0LXVdLGNWVCM0QzJxLShwPG1TPkNPOHImLE5lK0I9UVhhKmoxWzFvOzIrdEpzYmhTIUZaNUptNyFPODtTSkw/cSMwVDhDVzdsXCxGYj0mOEIwPGNMbT1LQmlfLlhOSnBNT2pWRiE+PDBdLmQxa14/a1QwUGZcMWZvVSRuR0lQK3AmNDI6OSxZPWEyO0xcKyMyKmtUS2A+VEA2KG9pTSNMVF4pUF02JU4pKyJQS18yYUs2UTEsIk1sLVEwLlFdNmI1JkNvRFoxUXNmLTcrTWoqV04nPlpJKkI9KT8+cyQ2KVhqRipSTDxTKm5GY201U3AjcWxUSEZiUiNpJUM4OEwwNE9IPEcmLXItMSlkODxJTD0oUnNnQUxNWDUoLldIRHVaP2NdV1lMZE1gMDsuRURWR2FTbmtwZ0JWUG91ZW04Zl4kZzZSOkdNcV1LKzNBMkZEWn4+ZW5kc3RyZWFtCmVuZG9iagoxNSAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCAxODg5Cj4+CnN0cmVhbQpHYXVgVGhmRzhWJjpYQFxaJmBjTS0lR3RlSWQmOGRTQFczN05pZyQ8Vks3P1FIbDprYCpAUidNcUwzWF0rJV8sWy9eO2RpQ11QbyRHSkRzUF5WcUU2TE0tWSwpOj0zV110YS1abzRiV1UwNXB1XWg5XVxVcD5zTTY8cVtiTiY0S29VJWcwaWs3Uk1QNlwiMCxoVGNhPDhqVmFaU0Q3QWNXL0FpNWQpVj8mbW9ESjJRKmlEXTo9TkkiKVJCX0RXOkZWcmlQRG1cIlkuNDpgYnJqdUdCb1xCRFZCUWQsRm0qLk9jMUAqKmN1bEshTE1pTjtHcSpPPiZqMjwlMC9XUSJaWDhcKlQ1WWNsYDgqSXBHWDJvLkgyPSduVGxKLFo7MG1gUmUnTCk5Zy1bSVZyOyxqT0lQUktoKyJqVzBgYmk/SVM0PC5JaXErSzJVR1YoKjhYMW9SNjdJUDJiOjYhXjxyQUFxQXNDTDZNOjdwUU1XTFxRVjZYOkhoYEgpRVsyOT9oXXVaVD5SclIyQHFEZTpjJk47bFYyKSUqNi9nb1xLZERQMGMyVkMmJWVrPTxRIyshL2I9RCFgUyNMYnMoOFEqUUxXSyJUa1BSXkVIXy5IUD5SMzVsRjBHUnEkYzEyIVRnU0hZWSdlPy07R2ldaiVjNC5vZ0BPOUcoWV08b0hKZS8nZjlmP2dzPkBZUT0wXlAjSkkjJjwmMVJcXUNHQ2VUa11GOTNGJHIuOTEsRmBjJkpvakdYP28ySSYhSj48PCNCcER0IUYlKGVKW09oUkpETmxHQ18hNDZFWElKXk9cZHQuVlNJIV9sRCE6TDZZKXRVW0UrKE1PNmQ6PzVxR0onZlRdaSJsRDxQaj9jWktqRWoob00yYD5CNyNsYFUqakYzJCtnUFU7ZWJTPzBoWS8iJVo/USFiMT5oL0peZXFQNF9NVC0/dG5JMCwrIl1sPXNDcWlGRDA2OD9TKV5pbz1kJkQ6WyhTcGJcaXBbJCQ1O2M+SzZRKkksLmdbMW49dGdMci8yQjFfRzJdb0xkI1EsOCROUVQ0aVttbiVpRTs6YCdEWS1QKTlCPSIzJV1DLmNuWGFkYzYwPnBObC5QQCYvOzonZ2JNZFxWPjVmQz0vJGYxNFhcc2tmb1dwV2MoQVhWM3RFRlpFci4jVCs6SzkwSVlhMlAqYT8pXUsiXCghQFdKXEEsSDR1J1VPLi1FWSttbmhUJi5rMm5pNDdxU19kWTVEV2wjcm4nY09SRScoVipkRVVjZGc7LkVPXEY3aiNhb1VrPlBqXV09QztuJ29yUD1hIlVWVUxmaV9qPGdLMTAqYy5aPTo1L0pHX0NlcmJSbUp0XXNCa3QtZC4/SWo0MD4qcGBPUmBnQDtmbWRhTDYuQkFwOztEIVNyLm83YWA5KVRnOHJzUlJQdEYvIzF1bCwzVSRLOXNmSSFnZkxXYjckN1g5S19eUjY5bWU8WCglIzUuUCJWUCxrNFlFMVA5RmgyXHEtNCM2KkotayIwIiNJKStAanNaUylzKGIuXmQzIUg1ay8jTzNYVitkOm5DL09eOHBBYXFLbyVlJG10S1g7bFM8Ji1rUl8oYlo4LScpNjFnNiJeTFBrMExgXjBBZ01JW2lQby4iYmNVX2dbdWw5PlRQUEEqN1dONCpWUXUrOiRzYGdEXmo6WExXPCdXbDojQG8qLmU9LF1vdGhJaE5lNktDa11QLk81WyhCY1VkZVpYVzMjJXUncVYoYSZtaCNVRC0sNTNqPUBCVDltX1IsLmhoR1ZvNT9BSz83YGU6STNuVSNraUJdbCx0VilWOmE8VEdfazwyT1JTOXRdIS4hcjMqQTo+NEE+MDQoYHJac2ZlS047UD1UUmoib1NdPTg4dTJGRWFXbkpSM1k/P1A7LyJXMFcqTipqVURBY0o5KTVTZEkqTzxiZlJDKkAtbl5INFQ0NW1zOF0ucW5IKW5edWFrYz5SVi9OXCgxW1clNUVGS189NDhHPU1fRXQ/RCtJTG4mTCE3ZSVUIixPUmowMzhkSUlnam5BUykxNk4zLDAxQm9hKjcoQDpBTUBzK1gqbzNbZmc6bDM2OWZWbiEqcW5vWC4/R0cpOUEqciRPPi49Pm1ddDkwOy88J1pvZVxBNkdHQC9nKSQiW19RJGk2ZGdWXEtibTBRX21wR2s5MyNeJHBWWVd1bjdzbGM3Uj4sTVtha0IhcGQ2PHJza01ALUozZVA8UnUqWyM9MT5Wc11VS0o4Nk4vZiU0UmlcZUlkW1R1YCNrOEg0IzZSIV5EPEUjSVYuWHBcWmQuSStCM29TOllgWDpsY000MzFDJVo7J3QvM05EVltLLkJMSmBnJz46Uj8oVSRcXjghXnBQLkE8JFAlamomZGUnTlxCOSdwMT0zWlcudEErJlJaWmNgbGNrdW1ySEJzTEpvQy43VWwnJFAyUGUhY2RVaDdUW0UrMilWMWA2WjBDV2xgIypgdVtjRz5TQlVvYCxvLVdCUixeZTg+PyFrI2tGYTh+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDE2CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTMyIDAwMDAwIG4gCjAwMDAwMDAyMzkgMDAwMDAgbiAKMDAwMDAwMDM0NyAwMDAwMCBuIAowMDAwMDAwNDU2IDAwMDAwIG4gCjAwMDAwMDA1NjYgMDAwMDAgbiAKMDAwMDAwMDY3MSAwMDAwMCBuIAowMDAwMDAwODc2IDAwMDAwIG4gCjAwMDAwMDEwODEgMDAwMDAgbiAKMDAwMDAwMTI4NiAwMDAwMCBuIAowMDAwMDAxMzU2IDAwMDAwIG4gCjAwMDAwMDE2MzcgMDAwMDAgbiAKMDAwMDAwMTcwOSAwMDAwMCBuIAowMDAwMDA0NTM2IDAwMDAwIG4gCjAwMDAwMDY4NzIgMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8NWNkYmYxMjcyZjYzYTY4YWZmZmQ5OWY5ODk3ODNmOWE+PDVjZGJmMTI3MmY2M2E2OGFmZmZkOTlmOTg5NzgzZjlhPl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKG9wZW5zb3VyY2UpCgovSW5mbyAxMSAwIFIKL1Jvb3QgMTAgMCBSCi9TaXplIDE2Cj4+CnN0YXJ0eHJlZgo4ODUzCiUlRU9GCg==',
+  'legal': 'JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIgL0Y0IDUgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0Jhc2VGb250IC9UaW1lcy1Cb2xkIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMiAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9UaW1lcy1Sb21hbiAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjMgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago1IDAgb2JqCjw8Ci9CYXNlRm9udCAvQ291cmllciAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjQgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db250ZW50cyAxMSAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCAxMCAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNyAwIG9iago8PAovQ29udGVudHMgMTIgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUuMjc1NiA4NDEuODg5OCBdIC9QYXJlbnQgMTAgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjggMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyAxMCAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjkgMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDMyNDIxMTIzMiswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDMyNDIxMTIzMiswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iagoxMCAwIG9iago8PAovQ291bnQgMiAvS2lkcyBbIDYgMCBSIDcgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iagoxMSAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCAyODUwCj4+CnN0cmVhbQpHYXRtPD4+czlJJzdKMzFraDwmP01MN2siXSViTiJeYT0nRGZXOHFnaCg7c1FkVTdmbTIuUnU7SlI/MGk4JF1DJjAkWWM9MFU+MidlKHBvdEdFNTZISVFbS2g+bkorJWwxWWpQNEoxYjtqRnA/Im8rO0dvbiVRTy1nNko1XWwsS3RFaWZCLFtwIzckYV9lbiNeMlRwPHNfOnJjRWQhVU5WSUhvTWFJLDwqVTZEa0piIUgtND4zXU5VZkw8JTJicT8lV15GPmZbcCUqLmMwZSVyT1lxKWBqdG8sRi51VDBEVSojdWxFNGs7ZCdNbjcwUHBeXjZhRmdFUHFvMDg/Z2xBNSZVQ1ZoIURBOjFlVjRxXTVNZzMoYDhxO29YJ0o5XWxfJGNCSFgjYmFpVFdKSmlYJEdRWkU5LDVNUCZeOWlFZ1RBQz1WTnRtQEdqRS8kb19PJGQpMDVmcmtEdGI4UWEjdGYtaWNSP2ZKIkAsRzZXYzE8bllJPmY4TjY/LE4nPWFobjdeZSssOzM3PHBPWT1JSCtjJ14wPGgqWSJyNGFGMltKQy4jMVJVPjE3PV9jK2JOUzRNI08tVEEzTSQqOjwjWUtSaCcrKiNVVkdqQ1FLVFwjZU5zR189OyVzKlIpZVVqOFFqImJKbk5bUz1fMUwqOSErPzM1UDoob1Q8cjFjXF04X1Z0NmRGaDxkJm9mY1w8KG0sTiFgTkxmN0VOb3BYIVwhZDxySU0rTC1GU20hVTNyZiI0OS9uJTFWN0tSKDg8a2VrJnRDXEQ/Nm9JVU9nWHNsckJbP2VhUmsqRVVlK2I/JFI3KmFMZipNJSMoSGxwLnVvMXNDSyRnM2ktNG9rO3BWbDQjaFwnZlUlOiwrRj9aLSg6RDo9LE42W1FFST9vcWghT0xqKjhrL2JpX0E+dG1SRlxeUC0qS1QuW0tYU1VscCNnbXEjXSx0XGVfPHQ1VjouJGUxNFskUlZxRltZIz0qPCd1XFlnMlcrZ09DPUdRYTkkaVxPPCRgWE1QQCE0V14iWiQ7RDpoXmhxbD0rIy5XKElxZGowIlchIjZEayNAYVoqZlsyR1U2JyxaU1FNTWohTkdyUW1iPGpQdFs1KiVXa2pndGluPG8tVnBDPGJaQ2RVQktTbDo9ajdINStbPDczMTNuM2w8KF8hMVJqNlA+X09sdE8qXWw9I1Q2WFJGMDRvLj5qVmsxYSghZzVQVD1yR3QqSW1pa2coSio+aCJeW3JcJCxWI1Exa1pBWSNdWDozVEdwXVYqOjIzbFdiPHFFcmg4MUQqbEkrTmtXS09EUD4zRDBsQTReVU1hUlI8YT8ibWd1TVxNYXBuJlVlKilOSnQoWlNxMFtbMEtycEB0dUZlR1Vnc2xkP05wXWBnWzZQOyhGcVYzajgoQk4saFhoPjFTUzlJSmRwbUI4MT1iMVBpS01rIzptT2BWZU89KE1gKyVwaj1wNyQ7OWxgOEtZTi1DRDFqUSxeVnBAbSEzTi04KzkyK0k0K0xjW3FENmthSmleYj0rWTxVXmY0SCc/NjcmUXMiPDNgOERLKitbQi4xQVBiVGVGO1wlb09jSyVsZkQ5czBpK2wvIWZrKEY+MiRiRE1jW0dcUVA+R0pxViZ0KCZYZ2toXjxIKENsTT45bW5sN2QxK0I4VSInQDEjYEg9WkdfSF4vbj88LVlSKVRHNmJrVTMuTzBpQSRIWmRiTWw6IWApYmo4JSknZ01WUTc3dUFjLFUlUytuX0QyIjhWOkVASF1fI2kjXz03bDc1ZDktOCdRQydyUFhlJTlrKys5JjZIVDwuW1BBYy80bmhIcVVXMF1vPEVjIV1VT3BaPlJmISNSVj82WmsqNFxiT1UyLDdjJF44X045Ml9oIj4iOkBHI1JMU3FtOzw0OVFIdT51W2kmWGxoQHBtdCctX2hddWdkR3RxcSZEVjNwKmhAUiJLOVMrWTEkbk8rQk1eSzIhSCVuWEg5QFlFa1UvVFZubGgsRl48IycrYSk/MW5tRyJFVUgockE0aiRCYClVbSlcPj5dUXErKFFcSzltYmJoYiROWHJnNkdYbkshRmg7dFRrXlInLVAndEwqZGI5cDBWYnFqZVIhKlJWaHM0cS0vVzNuMkREMTpKUSpSJzlAPHQ7clhJOUxdaXRdSi4yMjd0MFthQ0wibyVvMDNxJnNTci1VPl8wWyNrVks7SygpRjg/Qi9EJmY2WFtfcFVLMSEuJ1xWZnQqOSVoOyR0ZlhITlw4T00+QSxdW2BqYVd1N102cE43ciRcS2piSE9LNCgjUkRtZCs7U2kkNTpQRTFIJnE7U01KZ000ZWo0IVY5ZDplJjpxWnQqVD9xK2RdbCJpK003ZjJnUi4sNyRoQm1XInBtNS9WdUpSL0RgRVtBTSMtKGxndDMnT1tTSDdYKkhFJGU2dDFxWUdfJipbM0hYQUIyVlZNaS0jaWAtbm48amZDUEdfR0MkL2BDcCdCdFo0OyMrQ0I6cFVgL25kSidBTyNbKHQiWko4QXRwUDxTcl1jaEFdcF44PyJDdVgvPSNeUEZfIi10JUMpOGtbKyZALUleaVNQNSJEYzlNU0tjNi9XLS9pYTorJ19bTUQyVTRgVzApVD1FbD5AOzdoO3MwIjhNXHM2PGM4W2JeaytERUtCYC9tWDtiOEtsOzRqJT1bMGc7OzlfJkdzIi1zN2dQS14wbGVSWWo3QzFQI0txbEEiTUlRPD1rZGwsNjJBY19PX201ZUFccT5HKVVybTFwREkzQEgnKVJKXWBJdEpvRUxtKys3XzRYRThUKGAwakU5LFNTWVUrTEhUTUddJV1vK0UjbVAhLylNKlFkKHRNQ2MrMWtrQUJzayNRKyc9VkE/Jik+cjtoTSJmOExkJzM1KWFEMCElKCNUMll0QDhDbDdJMjA6V1w0WDdNPEczakk6ZVA9YGBvR1VMQyQsT3ArS0FhM2JWR2NYKDIxaUhsTXVsSSlBMTNTS2ozZzdOaDs9MGhUcidjZTJKa0otOHInT1Ndck8mUDIxLG9dQGcoW00+bCEnKiNOLC5INTxbXkBgXi0jamEiKGZPaUMyMGo6ZSRKL0YsXS4rJjBJXyoyV25fLWY/OGZcOilkKXFGSCcwQT1LakFnME5URHNDKlBxbVs8JU1VPFsxXEdaSipVLzZCJlkuJXNBL3NnMUg7UWlHIVYuQCVVY1BsVFglcHIuN1xORD1pJS9icVU7JztMPVlZUWc5PEJHUilAT2Q7YFFVRElEN1JKZVJebypiUGFibS9PKD5TRkApU00zISRYIlctJUZcXzxQb0ktOFYrKFBUJVNaPWlXTVVSMTNRJjxZa2Mkc1QrbW9eKE1GZWskcnRLW0ImV3FGUG5ULkYuYSlYUGJkam51WFBAU3RCXE5DWVVCUz49OTQ7ZlEoaVpKYUg9RWErMVUsKldCYD1FQ105Pz1QTjVSLTVQQ25XI1csaVkwU3FoTGdMVnVYSk8lP0RSKilKMjByamJPSUpUdEY5bGxhaiMnXkI8QSFPTGlBaCtjVSxnNHJmTTVbU09jaFpVWmY2X1tVIU1ePjNhQFFeZFNfOSE7RWc0LiVQM1U8PCltUzxbR24xKERuVUFsPWwtNCtEI3IkIS8pZ2AmPWMxMEUpQk5HTDJjVF5gMSdvTWxYLFptXS47Py8zYkRRJShJZ1BibFtsY0k2PytuSSwhQ2cobCw/TiMvPHUkQkBfSiwzQk8rV0lxcyUmW0NPNENwXEIpUDhYKmM0ZXNJO1tRcy4tQC8oVVJuImlTTDs1O2g3a0InYjUpfj5lbmRzdHJlYW0KZW5kb2JqCjEyIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDIyNjQKPj4Kc3RyZWFtCkdhdG08Q04ldDsnKWVELzBqKyc4XSNebXRnV2hgKjl0RHQqWnFcMUA+ZW4sWS9NZGs9OFRaRSdEPWQpZiRta19XWig6L2RrQClRMEwsNl9nTDFmUzBNXV46RTpHU1omMHRrM21hUmEtRDVbTlotMXFvWmFuXUE2UllGNCglU1VNUSorWzVOPURcKkZ1Kyw2PyVeMWQ4c2JZTVdxPjpnTjgzNVpAMHAkRSktZ0hXQjthZVA1W0YqcCEzLGopWmQyMUw0J08hX1R1VUkrJmZvOyopXk4ja0VWQFEoQVxWQmgpPFcpPVMyaHBWOlZga1NqbD9oKmBeYk8zTzdRUkI8MjdTS3MqaE1xVChNPlREaFlfZzMqMSZVYUMyQmwjcFM4TW0pZTVYbWAoZFgjKCstYW0jVGlALDk8Tl5HKGtZZGl1XylcQnJRJytUXVkhY2BaL2dxPWI8OG1kWyxxNSpyPl5ydHI/SkxIUXIxLVJyU11TTy8lVUM1XDVASDNCMUdvZ1U+bWMycmImRCxHMS80VS0iWUY7O3MwPSRWJ2YkSDVXKk9gYWRoSTg5MUYzUjs4XjtecVVoYzwjTGtSZ3BjTVNBVS5bYHI+L3RZX3Jcbz9rc0E2WjlWQjhDWWlCUUNXLUVQa25VJDt0aCI3ckVBQllpJj8hJTYqITA6Oz88PiVmTUFAaTBUcl9LPV87SGp1Rmc9Uk90Pk5SYE1NMU9XYmQuRCs5JituJiI1RyIvZkw2IUgiZDY8bFhJO091aGRBT2oiUzFUJGA2K1YsPlJSKj0jPG9taU1hLmghOGVpXzVJLVImK11aTmpCaURjYF5APj02MmszIVJsPSNSNjZjWW5RaEMjJT5gSFokNCFmPCkrIig4Nk1DSUlmRzJacE5gQ0VobHA1ZWYiRkM0Kj1QSWtsPy1vOGg5SyNpI3MoNiI/Xj5bdSU8YjsnUms5UWM5YlJTWDFNIWAxYFdtPnFJQTxvQVNbS0YrNSllSkJAYyhJbi8uUmE6WSQkZG5JUnJkbjlSMFwkNCJSRHBPUStKWylPV2hOSi5ZPSRwLFU5YEp1SUZSUlFTbjZvVjFtWWVON2MlITpRQnEnPiE3X106PC5baiwhcCQuTmU5JTxscicrOzlKR1c8J1I2SXFbaVNiI3FtOnNeYiMibjxGXjY3LjlWKz4vXGdXImMuKTgvO2cuUlpIWitQZVgkJ2w6PyJrJVooclhwSHROT14jPSRDcmolN11uVUVCaTVCQz44K1tnQzR1UmI7cFlkQywrIzQxdWFRW3RpS1N1KV9wSzxGRC42XCQxJTpYWGRgRDluMzFFKTVtXGZacTMpSUFGZmhwVjJdRydKP29dIi9oPT5lTk1dbXIjPnNhLk1WYmRFVHIqayRpUXRcMSUmL0tEVCFdM11TNUIlaVREa1Y2LyluY3I0Ky9WSz0hUGAwKGlTRyRAYFpSUTNwM0o9Wk8hWGNnZ0BSIU9VLUpRO1JuJDkhYHVcYmZYaG9NaidQUE5oL3EubWYwRlRsIU1DUmdFTl1EVDRrUkBidUIjbShDNi1tbmpxcmw1ZmxBKXJUTUlMWW9SIWQtOzxoYzFpbFUmbjw/WDwwMjZvYUAzWVNHXjdyWUpLJSRgKE8uVCtlNG1MKklLNT8/IkUoRURyRDMuOlNYYTsxbmNSVl47YTNDX001Wi1gVEdFLjFvRzshcEp1MSFkLHVFUGw1MDlUJWw/R1U1JjRIaCk+aWkqKl9MSlM+L2dWdWFUci5tQmItT143ZUJpdENyNi4taXE9L1FNPVM8Ml1OOHFNO0pMbFFTNldTY21KIitFNig8MklVZysnXiwuM29WbUomUS89RVttX2FqQGwlYVxvYkJdWjUhR0VhYD9iSkVrJFhLQmB1NVgwUFxeVmw6KDBzaSNWTyFeRD5kTGFAPVlrKDojLElUKE5TMl1WMyZkLGpUcFdiPyIoI01NUkUmamMwamZAaGBcW2pCPHEtQG4iWFhaSiZhR1xlWzUpZlZcMkVgMG91aDopSjt0J0EtYTQyXFw2Y2YwPXJCP2FfdVNqMVtjT0pqWzJMKzo4SFYhWkNXLzomV1w/WTY0Qj0lXFtnTik4XlwxY2wrc1NYK047WyIlXEAxLkk5SE0tW0hBVSs3XSlJaWwoY1tkSScqV00lYC5ZWm1TdGE1L1svWUZpbT1qWmlmYUlmQyRZc05AQjJfSCo0bj5LWmVQO15ORUopXWgwLFolY0Y/LW5AKjYwWFhPY0FiQUpAPz5bPUdFI2JuT3UxUVNebGdAO0JEaj9iUWFGXGtEUm9UQnBiND4hQDM+KSZTaCRhT0goQzk8JFMlSld0SjwwTD0pUkNxVy5vS2dfUGRybT5PbU1AWDxwNzApZC5QXU8/RE4zTm0tc0Q9Oi1fM1MxRVM1bG1pVXVEbW0zXm0pZ0VlKz5vaiUubzdhPF9yTlMmVUNCKi46YitXT0UvRWxBWWMtV1N1RGdZTmZaSWctTSprJUQhWjdpVltvUUwjQ0xdKD1BKmVlaStuKG5nYmY5VC5fX2NjQTpyUicjMVJvb0VePyllQyFMWj5iZ3NdOmRjJj1rXXUqIklqZ1AycEVCSzo5UVU0IVhlV1pJN0dQaWZMW2MmZipPTDlzNmI3JGMmZ2cpMyszZU0/Qz8wLEYrUCtBW1hDb25NVCY8PUBOVlEqSl9OYj8hbFc+Li5fOl9QLmNpSTc1UXVYZDc8SURTY0dQS0csOydlYEloVlJWVipvX2NJTS4jQjZRVXMrMjdMWlFrWkNUYEVjZ083Klc3bERCSGQwYCIrJDRTLlRPYWJYLGtnJkhrWVxQJy1GQDtKUSQ3dCpmPFEnaFlxOU8qZE1fZ3BVV0hxaDNTalVNZmlVME80bztOMUdOXD9yRV8malQ3a2tEOV51VSJoKG8iZ20vc25IWytSZVs+PSNALGAybFM0I1hSLUBiOjkmQVNZT25RcVcmMGlUNDQnVjwkLlg8QWJEN2xSM00rMyduXTlcIVRNaDNcLH4+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgMTMKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDYxIDAwMDAwIG4gCjAwMDAwMDAxMjIgMDAwMDAgbiAKMDAwMDAwMDIyOSAwMDAwMCBuIAowMDAwMDAwMzM3IDAwMDAwIG4gCjAwMDAwMDA0NDYgMDAwMDAgbiAKMDAwMDAwMDU1MSAwMDAwMCBuIAowMDAwMDAwNzU2IDAwMDAwIG4gCjAwMDAwMDA5NjEgMDAwMDAgbiAKMDAwMDAwMTAzMCAwMDAwMCBuIAowMDAwMDAxMzEwIDAwMDAwIG4gCjAwMDAwMDEzNzYgMDAwMDAgbiAKMDAwMDAwNDMxOCAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzwzYjAxODNiYzcxYWM3NGE3Zjc4YjcwOWI0YmNlYzEzNT48M2IwMTgzYmM3MWFjNzRhN2Y3OGI3MDliNGJjZWMxMzU+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDkgMCBSCi9Sb290IDggMCBSCi9TaXplIDEzCj4+CnN0YXJ0eHJlZgo2Njc0CiUlRU9GCg==',
+  'psicologo': 'JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YxIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKMyAwIG9iago8PAovQmFzZUZvbnQgL1RpbWVzLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQmFzZUZvbnQgL1RpbWVzLVJvbWFuIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMyAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL0NvbnRlbnRzIDExIDAgUiAvTWVkaWFCb3ggWyAwIDAgNTk1LjI3NTYgODQxLjg4OTggXSAvUGFyZW50IDEwIDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db250ZW50cyAxMiAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCAxMCAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNyAwIG9iago8PAovQ29udGVudHMgMTMgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUuMjc1NiA4NDEuODg5OCBdIC9QYXJlbnQgMTAgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjggMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyAxMCAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjkgMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDMyNDIxMTIzMiswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDMyNDIxMTIzMiswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iagoxMCAwIG9iago8PAovQ291bnQgMyAvS2lkcyBbIDUgMCBSIDYgMCBSIDcgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iagoxMSAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCAyOTM5Cj4+CnN0cmVhbQpHYXVgVD8kImBAJnEvKjBrampwWU1lTWJtcGwzNlBiOCg6aCtLO3RXSU1wTF8tUkVKXyxlU3RgckxUVUNiX0kyWEI9STBHLjBKLjdGTHFBQWtxZFNGaWw8amlRUG4yU0Y4RyJALEw8OmBNUy46QkJnLzktcjgjdEs/RzNXYjQuU0EpNkcuIm8/OHE8MzUkVzlVal5TL3U0KlpnVSJ1T1oxVGhldCNUP2sscDYwUFwuLik9cWk2S146a2RCR2slZEgsbUo0aEAlVjRxR14sa05mdFpFcTNsMzRqQ2FncicwaTRuNG9ZUTA3S0tbKCdRcFhiUkwnYk1FPF0kYk1oWENDY0U8XURqK3MlXUdzW1lGUi9nQHFMKj41UnQka15gZ2JoLGg/MiZLRG1ZLkJZZyFQMF9tVTRDX1hzQFNya2JEZUNWXERbbXJKIkhVRy5ScVtNTUkvT09FS05nXExhJF1jbFtObFpDb1c7aWVjcEQ/Y0ZwNm86UyxYV1FSdTJ0ZkdqSHVSblwoWkUxXjVFN0djIy1VQWFcZF11PjBWRGtaJ2QvMzkmJVQtQUw/Iz5Wb1FpYl1aWEo+PVJ0KVMqcUxlWC5sXlEiK3JvbiNLXWMpbjhbUmNIXUlHWT5sRUR0Ok9KKDB0XXFQWW1wb3IiR11sczk+TVdfTmRATFU2ZGo3MGBGaG9yJT5hP2EmNWdtUSVFaDI2XkJtXVgtSzdzMFQnZGRfNEUmQmdGbz5GWl9tZSQicD04Yj5oci5tLmA9N1tAYilJQ0hDcF5VL1dZTidNRzpvJFkzWCdSIiJJLzo1RFRea0tPQj9iPDQvX1UuKDhXWzlYSzAmckZLRWhDXk1mJjcubTkhY0M+TUlZJEI6XWx1V2swSUdfLmNjOzUwbGMzQmldSDMpW2RnIk5lWXNfbDleSVdxTzgmcWdSJiwuPUdvUkshYmlMWT5pK0poZFU5OjhrRTw1LWRMLT5CbFEsWkN0cEtoKyZCUy8uaWAsay5yZGpMbSNuOzo4QSpGPiZ0MWY0QmtOW1JoZHJRTHBfJGtiWzs1ODlLZStRL0NuTF1CJFowWyNmJz46dDFoMU9ibEpqOXV1TF85XVxuMC11O0lhVVBtOTJNRHBiLClKImUrZCtEPCdVcUZTYjJfOSpbYyJlcSZMN2Y/Wi9GSyJSPUc3SyVaVjJNRjohJ2dUKiVzajlYMzRIVnAiRG5VKWtGIiomdWRFJilKYkE0WEFsVisvbnBlUlU7UnNZPSkqUkJXUVAjbz0xQkhZPjojMiRqXnBhS2pEREk/JF5JX1ssZ0heXW1ET0BfbzIiKm9NUm9cbmxOJjw2LDFaNj5cWFgtbzo/XnNWQ1s6Pj8rTXIoXkxfSyJqNE5HX3JCUDo7Y0Y5O143ZVpyKUBcPWhhLyhOJi1lYVsuPltkJUlZZFFZSWJuJytiQVsxZEFhak83a3MxYW87PEtvKEZnNCYnNjBpST8lMUJYR2JcLUxAT1NOMGwvZF9aXC1aWCpfYDRcRkZpWzAlJCRlQjEuPEY+Uzp0Oi04ZiVoP0ozU2IzOy9OLzdgRzk0ZUhxMSdFOlQ5TSZhaFk2IiNyN0Q/Mig3ISFRI3FBRSQrLDdgS2lDMFIsSVw0az1sR0tCVyY2UGFxbjxCY0FNZmRmQEFkc10vW2tmKDlbRk1qS3RebDMzRWA2LkgtXmlfPyJuSkchL25SSHJmZ1dnYTIxNF0mPSgmZzVgMTdqakI9TiJnUW1xZkVqTSQjVHFHaXVFOUZlRko9QEYxYkJAJyEhVm1iRmdRIWowL2ZNbjxRODQrcyEqU1Y9ZXUncy08RiFaSnI9OmNzX2VQWkIsOm46X2lPWCs5IVAoJElLZ29ha19jJTBuMGoiMT4iZiMsNiImTz1vOD9AJF5kbFZpLEdfQXJXQVFGUWteP29kPVQlOktkMEFFLSJQKVBXMSY+VD9rMGIlOUhndFZTJDp1JEtUQipIKy0nX2JFYTVPYE9PN01aTiIsI3RNYU0oQjwtcSpcbFpbXjlaRCprPzQ4cV1aNDhBZzQtZzssZiM4Ry5jQjk0QkZBc0IkczAoKFJVK0BwIVE3bGsyKGBaXy1ZKzpPSilhJVk7MEREMHEodTkwKSI6Oy5tYS9AW2wkWG46dFZ1VVhpcUpnX0pHLmFmUyJvZFpFOz5ZS2Z1YS5mNi9RbkkuXTBeJGxaa2tXST1iSi0kNiZ0a0daUV9kMFYjZjE3YSJsbkMpS0pVSVM7Z05hIWBZWSFPNXBuY1spPF8kTktyM1FhVTc0UCxKOjg2Rz0pQk5AQVhWQWEwWjs3QWpYOFFGdGVhVXJWbGEtbzljJ2FDVz1lYVUyJCdHKjJcMXUxaFNlOVkuVEZDY0FDbGMray9uLipiJjoxbCFSVGBUcFZmQ3BoV0YxO3UyNyg5Km9QMEZLRE9DXGltMixnQyNNNy9UWj1mWihGbGpJWi47MkkpYUg+Q21EQFp0c0EwSEVfdThoNXA8V1RyR3FyVUU5OmJJNjtoLFJDNEJcbEMyYF5sJ1lzV1U6TUZmTkYuJEpLVWdaW2ZsbURwRF4sNGw8XilMWDInLjs8ZHNzIipeVF5BcEVzaFJeJ0VydEUvNUgzRGZqWyVdSDNnKSQlS2dhXlgzJXRCKyFaWXBcbyFGYiY+SUZNckFHLllNcyEzX2JablRdLGVZNmBwcikmNUh0MEsvYjdgTF5WNSFNKDU3Mk9LUTNhZUhkZVg4Rj9CJTRSKlhUWUEhUkw8KU87UjlDN0BTQ0J1MjV1aSgqM0ZBTF5QdDdqSHFEYkFqXEY0XTBgIVhCPzN1SD4hVlJiKzsqQ2w2Il1UZF5IOGM0b2Y7a2JZJTM7Zkg3QDNYMGBua2QnWCE3OUxCR1cyIWowYmVeMVNpKidoMyU4WzlmOzdkNlwhKDpDYypsUGorJTdQLDpIYzRkV01MZSI3M0pMRi43czBMaWpNLU47cU9GaSctWHRbInQoM0lpSEArP1xxI15pa04nZUouZzhzayxIX0U8QEBpc2FPV245Q05OJEAxVVs9dHJGTDJCU1MkZyRpYCRwYz0sQURXYlQqSFxZc1xdU1lqOWozcVhoOVhgM1YmLVxRQWBaZ3FnRzp1KTs5PlA2Rz80XVZVZjUoLyE3Ym5tZEhwTjFrT2pKbTxvNkxiTD1pc2VMWltGZG86dC8udVVOaU1gSj0mbXUhRF0hTGkyOUgvNlptKl8hRGo0YlIpVWBKWz1wVC9HM3IkOUZVXVY/KiJtJXNwZERMMUhuXVk3SkZcRzNRYDJGUkIkLzhONm1AN0NOVVJjOCx0aFQ6ZiRkXyliZzo6SnEnIS8/LmIkaERobGgxNk9ZbV4hYTVDNDJAdSlHXisrIUFhSmwhMVBXJWUqRy5fLz1NM3RPUmlAJTtcbjJBck4rL1YmcmJdRDJMW2BgQ3QmISFacUlMK0JHX24nKSgzYDpGbFAuVzAiYW0iRid0aUBAPWhLNz9VWFhcJVdbaFNDSW5MVUBrUCxyMyhtS3JCL1NGSjpdJW8qPGxlIjFNMyVvOE4iTkJdKExGJUkyJkMjXEgmND5yX1QrNkxVTkhDRmVlXDA7OHBkP0luWmxVPlhzay5qMCNtJ0tdZyptVSNlPEBpSVRQbl5aczpMcmVlQG0wIVY/TXBjdFJlUjdFKVZZTjdjalFFX241VyNnVjBLKmEkJSZaXU9GKVRCb1B0JjRUYXBwUlQzdTszK2JkWyY1OSlka21wZGgkKlNHMCtVIlUxPWknako8JE5pJEhEYGRFO2wiTEonLms9OUNnY0NEb1VkP21vVClAYUwjVCNVKiZXODhpUGxaLiVBUlM0NTJXVklHRFpPa01KbHFGV2MuQCkiQCFfQlZxJiE1S2RrbzhIXl5DYGpXTWg/KkwmYjUpQGhqLS9QN0t+PmVuZHN0cmVhbQplbmRvYmoKMTIgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggMjk3Ngo+PgpzdHJlYW0KR2F1MEQ+dVRNISZxL3FFRkxnWztPWSdWN0RkLkszP21yR2xDbEM7UT5LK2NmKVQsQzdgbUckXG5FXVEtKTszWiZfMmBGZCQhPUsmMUhqUWw6Uy9caD5sPTM7aG09TyYxbmQsZDRTIWxnYmZDMF9PPHUxajo2KiUwSC82UGpsalZuKyRgVDE7MDhVQFRHUCQxSEoyZ15CcGoyI3JBSCxeQTdwKmA3L2ZgNjZebk8iJWJhS1RWR15OW1ExNm45Rzdub0RJOScuPHRcdGclVFxZKlQjMlFAPDE1TEFKSi1HUWdCVEFRbGlwSyJBN2MvVG0+a1xMTVFaMjgsUCo3c2U3VWVkMihsJC9TWlhPQmQ5N0IsTzgvNipwJWtZYDVsUyZtSydRKFk9X2AiVU50bEBpIik5UERRcCdzX0FOMjlEJCJLPD8vMWBtbFkoYixRI0xUSDYjXy4mS1U1U3I1cEdSW3VzRTZxdSJbSikrPnFjWGVtUERyPnJFRF8uPlludEBXUzs8IVNHWSI3W1g9I0MlMDJWT2pdLiZJPzBGcD4lO1FgMkEyT2E6WjdfSUtVMi8yLyQlUmAhRWgsLjNWKlxAVEsyUSlvN19iM0A8WD5Wa1BmRCt0WGZWYyM1MXJuJ2w8alNtJSdGWHRcYzZYLERIWVZUJGMuOygsMV1NM1coLWY9bGBxNCVnME0wMjclOVpDPl8qb1plaSpAUSUsOkFnIWRNI1BBXDU8QyFIMDk4X0g7LEEpdTo+XnNTZ3VOU09lb0w7cj8oKCdoMWJBXnBcSFljWjYxZU8lblxzJTdtWDtpR2tAOTolai4jI2BqSGRNYk5DS2hAOlQoaDYpQyhrVEZxVS9hZ0FIPzlSVUBfXGBjJVhkPy0+cDxSUFFRMjtdbFhlMkFYVVFfXEwjSDVpTSN1K2JXLEgqYGJlN3JuZm1eTiohTF07YCZLayRcMDwpPCFJcmk+Kms3XUYqIW0uY0xPLCMsM2pxRml1MzhLPTxfX14/a0BFTyQoPGlXKjtaQ2tiUEBCJD4hPSZgZllhYjUkMDhvQmFlJ0dATWxEMEBWKmZIRCVBJ1dgL2EkKS1aVzoqRDRPYGVJXjwiQnFPc3JWY2o0UlRrSEInKkFoKkdUPC4hNmMzXFs0JDNCMkwyVztWRSV0VzZMSj9ZJGI7UU1tNXRxRUZtJEMzR1QoTiEzQEtTKzs4VEoqUkY0KS9oP2IhQC1cLFUqN0lyWCM1TVtJJT8qVCdmYU8/YUdcMltNI11PLDczPSNXLjRpMy5fUHVzQWNZMyE6cyw+SCFGcFcoS10oZ2o+IVA1LklvOTRgISI8U1AmUFBwcV47VihLQDcpKWQ4OkduO2NuYmghXmhuUWslWzJLXVZqZnIhYiNnR0heUW9VUW86bUxfL0MpbVVbUnBlW2xMbG9pXjVWSkYwaSM+OkRPNyoqRkI7SFxKO1lxcE1LPzVTPklhciZBa2MzRGo3SzBuYmY2N2RoVUZVcCFsW3Bfa0VIKVNPNT5XWltbKyROVEhqZUFPNmhCKEdoWFVyTUchRSIpXGxFKyciR1xValY2bltlUmRgcE8hN15qK0RjTydHVW9gIUVgSzxKKWQmT1dkJy9JWmAwUnIhVSsnLyljODlIdGtCbjVsM25RM2NaMzVsKXBnLiZOX2JjbUxwbzc7VGIyODooK1gvYTxxJiU/KVAnI0NhRyonLFdKPFZBXltoRURfUjJXXHUkXkJkc3J0IURLQGUpSCJFRSEpTnJJQyhZODleXyIlWlc0TG5yJEUraj1fVEdENDAjTz5CPCk7az05QjBMOEZaPXBtKmxYJyQxa0AuQlE3SylWYygnXUFUaD5zVjUxamtncFRZQVltX1JPWS5tS1JxMFVjXGRrXytOJScwOVFPLnMwYl41Q21oKChRJU0sW0BvYTpTL21LO11GcV1JLkBuVzBDKTBTLkBMOEdCMCxlblkhMiE4LGk4WWE+WTc0XkQzUU1OWSRoNzU7WVZwX1NFS1BYZ1BoI19iIVRYSGAhSnQiQEQnbD9uQXVLaTRDU3NqOk4pSVBzI107Xi09RmZCQydDdVhsUCJXOC1GX2QqJC9gJVQsPD5dZiFGVTAtbTJbVC4lWi1LbGE7c1dvM3JrazI3PypiMmxgUTZpJT9hLGtoOTkuNVkpTiEmbFR1ayRjaW5jMEQnQypoZkRRJHA+N2Mpbyk+OUBLPUQtNU9Kcl9eTmZdYXNGX0ldcnBiP0YmOk9yL1peaDhHcTxCYEQvakhGYTglU0cnLUlRRFlWUCYlbCI+Lj5pIT91NzE+YW9FLyZWQihBXVlJUClXaSU1Z2A0SUUiPiVqakYpRnQ3Il4tKGAqWGtrIW5aNkdgMyNpcDcnN1ZTV1hJcCU3OGtuKiI2UGxuUSksQjQxRFhwTTYkJmBUYXRwP1cuTW4kc2BOI0dBMWMlX0snW3EyUDI2LiIpTTVkZGg2VmBuXSxGK0krK1UmSFZQWEAtaypRZmlGTkc4NDhNQzUvSEAwWCQnbFAjXmBSKTBQSidOYSs0UDEtP2VtX0E7WT1dU0ljJW0hb2U4TW11WEE8IztDVXQmTGFoNUUiRS88IWJIIU9YKU1mL0UyMWlBSG9gUSplNEldQjtKRy9JUzlrMlBWKzRJRT5hVCQ7T1tzNW9kXTI5TVE9bCJaS0doRlFoTSddIy5eWDMzWjloNk00bFtCIm06U1BWMmtFTUM3Vi5pVWg7J2BfWDhBT21OXDdLOTg8Kj1qRyI/QWZObCg+UVFlW0JJYzwnJW05PztyP1o4TGdAUGFtTHVtPnFqPC9ILkIvMEpSPCtoOkhcMXJhYEkpblUnYVwlI2NcbUQiXWZUZXBUVVItIj0yUjUrOlVibD9jIU0yUi07aT9oLjkoKk5OclEmPV9GSkZAaGAsTCFwXyg+aV1dQCQ7J1wlOm9sMk9KRD5tU0pPMTA7MDBkR05CSzkucG0wJkM1ai9jZ0dHUW1ATzIiSlA8SG47Vyg4RCckbjBXPU5aPlVUIWw4YHFpZGFzOFh0dC4nT2ZCbm9yMkRFX0JgUzYtLGhxbChMOW9NUCJzTFhVSVkpNSs2Q20ja0pOPkdKKGouZSQpaitPYEhRaHEzI01kdD5xK09yaTQzKUNWb0s+SiclPGRCTjk9QkI/R0xwaCMnTlMqYllkPWhNMWg8c2NvJ0FaTF1AUVohLGJnWUU+Q1NLYTFsXDAqKmxnP0RPQTJSIiU7THJiaTBtXi00Vz5lNVJUZz0jbm9UZkMnJFZFNUNUQHJHRyFrMHNKJzBbZEFCRz5ucUYibyVcPFVkLzxjYmFuM2g1V0owMGxPRldfQWZCRVxaciY1NDdsaUslS2FIaVIqdS43TCd1X05KRWolR0VfUEtTSV1FazNrW14/NUo8aTZFJj41O110JDJBW0EhMF1uRiNjMmk9MCcmRGhkPCRkMnIvcWdnPjFGRzB0P3VKIykmSiI7cEUtNj5LV1I7MEtYKWE3MFpYPDAzdC8tT01JPCJPQFBuN1pNIiItXSsuI25WW2tQO2snMkJuJCtQJ2goRSprYEs9Y0xjVSFNNWolNmA9TkRGQVwhdXVWJGBkSmZgaGlWcTVIMW91cnBybjwoTkwwW19FSVVaMkhqSCFCRSRwTyNyITpHbEYzQy1vM1BPWXVdI0pUYFRGMFBHaD1oK0tQUlBEMkIwWVBsPmVZWCcpMitabVcjbSRASTs/Q09jMXRsLW0lJSs2W1pLW1dsaHVCKilDVHBnYTIkVSJxNEQjKFsxRCdbcWsnTDFYbnN0Wz1fVFU3OClyYksqJ2JkNidTXTtyPk5ZciFeSkA/cGJXZ08wcXVpIT8hSm4tVltHaidzRTV1ZSsrQmVJM01yYk5FU2FlNF8oMTZ0PGxNJWZwJiFGa2NQMkJHSjAuNFouJTBTbiRoQ0tgUlRraUsoTy1fZl1qM1FqMCpXNmY5LGJyOX4+ZW5kc3RyZWFtCmVuZG9iagoxMyAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCAxMDY3Cj4+CnN0cmVhbQpHYXUwQjlsbGRYJkFAc0JtKlkmYDVzYmtIWG5jY3BhbExYbztlQSZ0VzMubG1WI2xoMl5WMjMoZlBzNW9QOj4vKGRZZGUrcW03a05uRjM9SkRfX1BXUik4aC8iajE2TCcuPjRKVklzajEqVzcmLGtFMkguK3NBPz4mSG1kLCwwJ0IobSsjXTApbW9yWE5QSmw2MEAxdE5eSSxWaSI+SEFrS0ZgJlkjRFkjLGtXVTNJMSk5cU4tVCdKLmtyaF4pM1RyIStRZ2lLNCNidTJRYkU0Kz8/Il1TTG1VU1xOUl5sMThWRy9dZVVDZGdsTF50W2xQXWozTXBtZTFkVD5CXUJjbGBgJDEmKkhTM0h0cj4yPSJmYkpGaFokJyI0JFg6VjpZUSxRZ1RHJDtgK2QhLnM1VFoyLjVYPi9HajVGZj8tcUM/Qjk5PWNFR21aa2U5YDooNFdRazY+SXJubDJPTEc0LUdrIlQrITdiYitBVmA4VCpqLFcndCZLdDc/JDMvLVQxTjM+cmpvdXQzQ1Y9SU0hMjBbNy9lS103WVYjX1krUTpfNWJHVSkoQjlPXCpdUyk5KGFLYk1IYU1gJCNxW25JXSowVmlyOkg0OF9BOWtCNUBrVjhhN1hpTSlNcF9KNSRtTXJFX1EnZjRfWkk3QkJvJkRxTGRTPmhZbk85Ujc6T0NVZEw+Vms/JmFnITdySFdmUCwhSixLbnNYKFZHU2wyRURRbm5TT0ckUjlbQHFAZW1HOktnZjYrXEs0YD0wUCVwKUtYQ2VgOmJadEtjZD9fSHA4KGpnaFE+LFhEdWVxVihYcyJFUGNic2s5O21NXGExY2IyZFNCQz9iQHJHIyc5OnBhamo1T1FnLTRUZFlVaDRdZjIoaiUtIyw7ZFFpYD1pYysvK0hrOy5cREImKjtDKSRHUWhyPiw5VkoyR0peJEtYS09Abj1ecWw3KU0/VVZscFRVPTlbKl1ob05oRWAnPyxWNDUrI0ohXlo1TVslXVAmPFVvYSFjRWRvZ3BvVVheckhVR20iRkAsSU4sIm5zUUUrbD5wZDpwK1FHcSFnRktuamJVSUBTQ000VCwmLXAjaUMzVCFwL18zajZebi1STFcqI3EqYG1dTU0+XTNuTG5wOHFoRTI3SD9xXy5dWkw5aWxqMyhCPDRlNmFYP1I4MC0xQ2g5Ok1tKF5yPCdMQmlnKTBWcUEsXEUvYiUnQ1Y6U3MjaGdsUFtnMl0vQ1xENk0zQ15jJ1FWL2VaWGVjJVxvZlFASko/R1VDKGxNKSlPYWJkYCJvdUJlSFhXcEtuU0dgbSkwU1ImM2xhJUw9XCZUUSdqLS8kQnBIMywhQ2ckUTxuWFI3K1ZcJGRBYFwpazdGUnQwNEJQVSpFPnVNQVVzcnVLZjwqOmtRXE1TcSdMciomYFM7cjN+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDE0CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTEyIDAwMDAwIG4gCjAwMDAwMDAyMTkgMDAwMDAgbiAKMDAwMDAwMDMyNyAwMDAwMCBuIAowMDAwMDAwNDM2IDAwMDAwIG4gCjAwMDAwMDA2NDEgMDAwMDAgbiAKMDAwMDAwMDg0NiAwMDAwMCBuIAowMDAwMDAxMDUxIDAwMDAwIG4gCjAwMDAwMDExMjAgMDAwMDAgbiAKMDAwMDAwMTQwMCAwMDAwMCBuIAowMDAwMDAxNDcyIDAwMDAwIG4gCjAwMDAwMDQ1MDMgMDAwMDAgbiAKMDAwMDAwNzU3MSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzwxOGQ3N2IwMDc0ZDk3MTBmM2Q3ZWJjZjhiZjA0NjY0Mz48MThkNzdiMDA3NGQ5NzEwZjNkN2ViY2Y4YmYwNDY2NDM+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDkgMCBSCi9Sb290IDggMCBSCi9TaXplIDE0Cj4+CnN0YXJ0eHJlZgo4NzMwCiUlRU9GCg==',
+};
+
+function downloadMyPDF(){
+  const keys=['forense','campo','legal','psicologo'];
+  const key=keys[myRoleIdx];
+  if(!key||!PDF_DATA[key])return;
+  const link=document.createElement('a');
+  link.href='data:application/pdf;base64,'+PDF_DATA[key];
+  const names=['Expediente_Forense','Expediente_Campo','Expediente_Legal','Expediente_Psicologo'];
+  link.download=names[myRoleIdx]+'_0061.pdf';
+  link.click();
+}
+
+</script>
+</body>
+</html>
